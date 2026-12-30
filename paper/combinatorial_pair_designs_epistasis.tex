@@ -1,0 +1,706 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,top=20mm,bottom=21mm,left=19mm,right=19mm,headheight=19pt,headsep=10pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{lmodern}
+\usepackage{booktabs,array}
+\newcommand{\makecell}[2][r]{\begin{tabular}[t]{@{}#1@{}}#2\end{tabular}}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{1B365D}
+\definecolor{linkblue}{HTML}{1D4ED8}
+\definecolor{rulegray}{HTML}{CBD5E1}
+\definecolor{muted}{HTML}{64748B}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=linkblue,
+  pdftitle={Exact Assay Minima, Erasure Robustness, and Single-Assay Fragility in Combinatorial Pair Designs with Unknown Endpoint Effects},
+  pdfauthor={Nelson Dsouza},
+  pdfsubject={Combinatorial experimental design, algebraic identifiability, erasure robustness, genetic interactions}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.5pt plus 1pt minus 0.5pt}
+\linespread{1.05}
+\emergencystretch=2.5em
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=accent},
+  labelsep=period,
+  skip=5pt
+}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.6ex \@plus -0.8ex \@minus -.2ex}%
+  {1.1ex \@plus .2ex}%
+  {\normalfont\large\bfseries\color{accent}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.0ex \@plus -0.6ex \@minus -.2ex}%
+  {0.8ex \@plus .15ex}%
+  {\normalfont\normalsize\bfseries\color{accent}}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\itshape\color{muted}Exact Assay Minima, Erasure Robustness, and Single-Assay Fragility}
+\fancyhead[R]{\footnotesize\color{muted}Nelson Dsouza}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{muted}\thepage}%
+}
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.75}
+
+\begin{document}
+\thispagestyle{plain}
+
+% --- Title Block ---
+\begin{center}
+{\color{accent}\rule{\textwidth}{1.2pt}}\\[9pt]
+{\Large\bfseries\color{accent} Exact Assay Minima, Erasure Robustness, and Single-Assay Fragility in Combinatorial Pair Designs with Unknown Endpoint Effects\par}
+\vspace{8pt}
+{\normalsize\bfseries Nelson Dsouza}\\[2pt]
+{\small Independent Researcher $\cdot$ \href{mailto:nelson@adaptiveweights.com}{nelson@adaptiveweights.com} $\cdot$ ORCID: \href{https://orcid.org/0009-0008-5328-2722}{0009-0008-5328-2722}}\\[2pt]
+{\small\color{muted} December 28, 2026}\\[6pt]
+{\color{rulegray}\rule{\textwidth}{0.6pt}}
+\end{center}
+
+\vspace{4pt}
+
+% --- Abstract ---
+\begin{center}
+\begin{minipage}{0.95\textwidth}
+{\small\bfseries\color{accent}Abstract.\quad}{\small\setlength{\parskip}{3pt}
+On the sparse Norman et al. (2019) K562 CRISPRa screen ($131$ pairs on $73$ active genes, $r = 10$, $q = 55$), deleting the single pair \texttt{KLF1+SET} preserves full projected rank $55$ and slightly \emph{reduces} the global condition number $\kappa_2(\Pi Z)$ from $17{,}482.64$ to $17{,}465.26$---yet inflates worst-case directional contrast variance by $\mathbf{4{,}738.91\times}$. By contrast, the dense $49{,}455$-pair Replogle et al. (2022) $\times$ Horlbeck et al. (2018) CRISPRi screen has maximum single-assay inflation $1.2587\times$ (median $1.00046\times$; exact basis-invariant nuisance inflation $\mathcal{V} = 29.39\times$ versus $162{,}747.82\times$ on Norman). Motivated by this split, I establish the exact combinatorics of nuisance-free generic identifiability and minimal-redundancy precision for pair designs $y_{ij} = a_i + a_j + x_i^\top Q x_j + \varepsilon_{ij}$, with unknown $Q \in \operatorname{Sym}^2(\mathbb{R}^r)$, known profiles $x_i \in \mathbb{R}^r$, and arbitrary endpoint offsets $a \in \mathbb{R}^v$.
+
+Across all ranks $r \ge 1$ ($q = r(r+1)/2$), unrestricted identification requires $m_0(r) = q + r + 3$ pairs for $r \ge 2$ ($68$ on $13$ endpoints at $r = 10$; $m_0(1) = 4$), with connected fixed-vertex minima $q + v$ ($r + 3 \le v < 2r + 2$) and $q + v - 1$ ($v \ge 2r + 2$). At $v = r + 3$, $G$ identifies $Q$ generically iff $\overline{G}$ is a forest with $\ge 3$ components ($68$, $72$, and $78$ assays for $0$, $1$, and $2$ failures at $r = 10$); for arbitrary $v \ge r + 3$, the rank defect reduces to constrained infinitesimal rigidity on $\overline{G}$. Allowing extra endpoints closes the global one- and two-erasure hierarchies: $m_1(1)=6$, $m_1(r)=q+r+4$ ($2\le r\le 5$), and $m_1(r)=q+r+5$ ($r\ge 6$; $70$ assays on $14$ endpoints at $r=10$ via an explicit rational Gale witness); and $m_2(1)=8$, $m_2(2)=10$, and $m_2(r)=q+r+6$ ($r\ge 3$; $71$ assays on $14$ endpoints at $r=10$), combining modulo-$2^{31}-1$ base certificates ($K_8\setminus C_8$ at $r=4$; $K_{14}$ minus a Heawood-minus-one-edge graph at $r=10$) with an $\epsilon$-rescaled vertex-extension lemma. For $k \ge 3$, I prove a vertex-cover obstruction, $m_3(r) \ge q + r + 8$ ($r \ge 3$), and the exact $v = r + 4 \ge 13$ minimum $\binom{v}{2} - \lfloor 2v/3 \rfloor$ ($82$ assays at $r = 10$).
+
+Minimal redundancy imposes severe precision costs. Deleting any contrast-carrying assay ($p_i = \Pi_{ii} > 0$) downdates $H_{-i} = H - d_i d_i^\top / p_i$, inflating worst directional variance by $p_i/w_i$ (pigeonhole floor $d/(d-q)$). Every rank-$(m-2)$ design incurs two-assay holdout SD at least $\sigma\sqrt{m/[2(1-\cos(\pi/m))]-1}$ ($>190\sigma$ at $m=71$), and the $70$-assay one-erasure witness amplifies hub-deletion noise by $63{,}984.57\times$. I also derive $\mathcal{V} = 1/\sigma_{\min}(\Pi U_Z)^2 \ge [\kappa_2(\Pi Z)/\kappa_2(Z)]^2$, an exact leave-one-physical-assay-out projected PRESS estimator (beating raw ridge under nuisances in $69/72$ comparisons at $\lambda\le 10^2$; residuals preserved to $\sim 10^{-14}$), and batch updates showing no fixed lookahead suffices. Clean splits and sealed panels falsify broad nonlinear leverage calibration ($\rho = 0.04\text{--}0.26$) and fixed-$\lambda$ active-acquisition gains, distinguishing identifiability, fragility, and finite-sample predictability.\par}
+\end{minipage}
+\end{center}
+
+\vspace{4pt}
+\noindent{\color{rulegray}\rule{\textwidth}{0.6pt}}
+\vspace{2pt}
+
+% --- Main Text ---
+\section{Introduction}
+High-throughput combinatorial perturbation screens measure phenotypes across pairs of perturbations $(i, j)$ drawn from a library of $v$ single perturbations, with the goal of mapping epistatic or synergistic interaction structure across $\binom{v}{2}$ candidate pairs while assaying only a sparse subset $E(G)$ of size $m \ll \binom{v}{2}$. When single-perturbation transcriptional or functional profiles $x_i \in \mathbb{R}^r$ are available, the simplest structured interaction model is the symmetric bilinear form $x_i^\top Q x_j$, parameterized by $q = r(r+1)/2$ free entries of $Q \in \operatorname{Sym}^2(\mathbb{R}^r)$.
+
+A persistent obstruction in real screens is that pair observations are rarely free of endpoint-specific additive bias. Single-perturbation measurement errors, guide-efficiency drift, shared control subtraction, and additive main-effect misspecification all inject an unknown per-endpoint offset $a_i \in \mathbb{R}$ into every pair involving perturbation $i$. The resulting observation model on a simple undirected graph $G = (V, E)$ with no self-pairs or repeated edges is
+
+\[
+y_{ij} = a_i + a_j + x_i^\top Q x_j + \varepsilon_{ij}, \qquad \{i, j\} \in E(G),
+\]
+where $x_i \in \mathbb{R}^r$ are fixed known single-perturbation features, $Q = Q^\top \in \mathbb{R}^{r \times r}$ is the unknown interaction matrix of interest, $a \in \mathbb{R}^v$ is an arbitrary unrestricted nuisance vector, and $\varepsilon_{ij}$ is measurement noise. An arbitrary global intercept $c$ is automatically absorbed by shifting $a_i \mapsto a_i + c/2$.
+
+Eliminating arbitrary endpoint offsets requires forming linear contrasts in the left nullspace of the unsigned edge-vertex incidence matrix $A \in \{0,1\}^{m \times v}$---for example, the alternating four-cycle contrast $y_{ab} + y_{cd} - y_{ac} - y_{bd} = (x_a - x_d)^\top Q (x_b - x_c)$. Because $A$ couples every pair sharing a perturbation, two fundamental questions arise before a combinatorial library is constructed or analyzed:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textbf{Exact identifiability and erasure thresholds:} How many pair assays $m$, and which graph topologies $G$, are necessary and sufficient to identify $Q$ modulo arbitrary endpoint offsets $a$---both in the nominal regime and when up to one or two arbitrary assays fail?
+\item \textbf{Precision and fragility under real measurement noise:} When a screen clears the algebraic rank threshold, how severely does nuisance elimination or the loss of a single assay inflate interaction variance, and can standard rank checks or global condition numbers detect those failure cliffs?
+\end{enumerate}
+\subsection{Summary of Contributions}
+Table 1 summarizes the sharp generic assay thresholds and precision lower bounds proved in this paper.
+
+\begin{table}[!htb]
+\centering
+\caption{Summary of sharp generic assay minima and precision lower bounds proved in this paper.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.15cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{3.95cm}>{\raggedright\arraybackslash}p{1.95cm}@{}}
+\toprule
+\textbf{Regime / Property} & \textbf{General Rank $r$} & \textbf{Rank $r = 10$ ($q = 55$)} & \textbf{Reference} \\
+\midrule
+Unrestricted 0-erasure minimum $m_0(r)$ & $q + r + 3$ ($r \ge 2$); $4$ ($r=1$) & $68$ assays ($13$ endpoints) & Theorem 1 \\
+Connected fixed-vertex minimum ($v$ vertices) & $q+v$ ($r+3 \le v < 2r+2$); $q+v-1$ ($v \ge 2r+2$) & $68$ ($v=13$), $76$ ($v=22$), $159$ ($v=105$) & Theorem 2 \\
+Minimum-vertex ($v=r+3$) erasure criteria & $\overline{G}$ forest ($\ge 3$ comp.) / matching / empty & $68$ (0-loss), $72$ (1-loss), $78$ (2-loss) & Theorem 3 \\
+Global 1-erasure minimum $m_1(r)$ & $6$ ($r=1$); $q+r+4$ ($2 \le r \le 5$); $q+r+5$ ($r \ge 6$) & \textbf{$\mathbf{70}$ assays ($\mathbf{14}$ endpoints)} & Theorem 4 \\
+Arbitrary-$v$ rank defect ($v \ge r+3$) & $q - \operatorname{rank}(\Pi_G Z_G) = |E(\overline{G})| - \widetilde{r}(\overline{G}) - b(G)$ & Planar constrained rigidity at $v=14$ & Theorem 5 \\
+Global 2-erasure minimum $m_2(r)$ & $8$ ($r=1$); $10$ ($r=2$); $q + r + 6$ (all $r \ge 3$) & \textbf{$\mathbf{71}$ assays ($\mathbf{14}$ endpoints)} & Theorem 6 \\
+$k$-erasure vertex-cover \& 3-erasure bounds & $\min_{|T|=r} |E(G[V\setminus T])| \ge k+1$; $m_3(r) \ge q+r+8$; fixed $v=r+4 \ge 13$: $\binom{v}{2} - \lfloor 2v/3 \rfloor$ & Global LB $73$; exact $v=14$: \textbf{$\mathbf{82}$ assays} & Theorem 7 \\
+Worst single-assay variance inflation & $\max_i (p_i / w_i) \ge d / (d - q)$ & $\ge 12\times$ on Norman ($4{,}738.91\times$ actual) & Theorem 8 \\
+Two-erasure holdout SD floor (rank $m-2$) & $\ge \sigma\sqrt{m/[2(1-\cos(\pi/m))] - 1}$ & $> 190\sigma$ at $m=71$ & Theorem 9 \\
+Minimal 1-erasure hub noise multiplier & Explicit rational dependence $D$ & $63{,}984.57\times$ on $70$-assay witness & \S{}5.2 \\
+Basis-invariant nuisance variance inflation & $\mathcal{V} = 1/\sigma_{\min}(\Pi U_Z)^2 \ge [\kappa_2(\Pi Z)/\kappa_2(Z)]^2$ & \textbf{$162{,}747.82\times$} Norman ($217.05\times$ LB) vs \textbf{$\mathbf{29.39\times}$} Replogle & Prop. 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+On empirical human K562 CRISPR screens, these exact diagnostics uncover a stark structural contrast. The Norman et al. (2019) CRISPRa screen ($131$ pairs across $73$ active genes, $60$ contrasts) achieves full projected rank $55$ with zero single-assay rank losses, yet losing the single pair \texttt{KLF1+SET} inflates directional contrast variance by \textbf{$4{,}738.91\times$} while the global condition number $\kappa_2(\Pi Z)$ \textit{decreases} from $17{,}482.64$ to $17{,}465.26$. In contrast, the complete $49{,}455$-pair Replogle et al. (2022) $\times$ Horlbeck et al. (2018) CRISPRi screen has maximum directional inflation $1.2587\times$.
+
+\subsection{Scope and Explicit Negative Results}
+I bound the claims of this work tightly. All identifiability and precision theorems govern the symmetric bilinear model with fixed known single-perturbation features $x_i$ and unrestricted additive endpoint effects $a_i$. I do \textbf{not} assume that arbitrary biological epistasis or deep neural interaction predictors obey a low-rank bilinear law. In Section 6.4, I test and falsify two natural empirical hypotheses on both CRISPR screens: (i) that raw bilinear leverage scores broadly calibrate prediction errors of nonlinear neural or tree-based epistasis models after controlling for single-perturbation norms and vertex degrees, and (ii) that bilinear or projected V-optimal active acquisition lowers finite-sample prediction MSE over simple baselines once regularization is tuned by cross-validation on a fixed sealed panel. Reporting these negative findings alongside the exact theorems keeps the mathematical scope honest and directly informs practical screen design.
+
+\section{Related Work and Exact Prior-Art Boundaries}
+\textbf{Dyadic bilinear models and nuisance-resistant experimental design.} Additive-plus-bilinear interaction models on graphs have a long history in relational statistics (Hoff, 2003), incomplete mixing-ability trials in quantitative genetics (Forst et al., 2019), nuisance-resistant optimal design (Rosa and Harman, 2015), and correlated experimental design (Pázman, Hainy, and Müller, 2021). In combinatorial functional genomics, active discovery methods such as NAIAD (Qin et al., 2025) prioritize strong epistatic hits using outcome-driven ensembles. The present work asks an orthogonal structural question: which \textit{graph topologies} identify $Q$ modulo arbitrary endpoint offsets before any pair outcomes are observed, how many assays are required to survive arbitrary assay erasures, and how single-assay deletions distort directional precision.
+
+\textbf{Symmetric-power matroids, affine rigidity, and matrix completion.} The algebraic tools used in Section 4 connect closely to Gale duality for low-rank symmetric matrix completion (Connelly, Gortler, and Theran, 2023, Lemma 3.3), affine rigidity (Gortler, Gotsman, Liu, and Thurston, 2010), symmetric-power matroids and erasure patterns (Brakensiek et al., 2024), and dual rigidity matroids (Jackson and Tanigawa, 2025). However, those results characterize completion of $X Q X^\top$ directly without quotienting the space of arbitrary additive endpoint effects $\mathbf{1}a^\top + a\mathbf{1}^\top$. Quotienting by endpoint offsets introduces the exact dual truncation $D\mathbf{1} = 0$ on row dependencies (equivalently $B^\top\mathbf{1} = 0$ in Gale coordinates and the $d$ weighted velocity constraints $\sum_i \ell_i u_i = 0$ and $\sum_i \ell_i z_i^\top u_i = 0$ in the missing-graph rigidity operator of Theorem 5). This truncation changes both the combinatorics and the sharp minima---producing the $\ge 3$-component forest condition at $v = r+3$ (Theorem 3), the phase transition at $r = 6$ in the global one-erasure minimum $m_1(r)$ (Theorem 4), and the global two-erasure minimum $m_2(r) = q + r + 6$ for all $r \ge 3$ (Theorem 6).
+
+\textbf{Optimal recovery and residual frames.} The noisy minimax optimal-recovery bound in Section 5.6 is a direct specialization of the two-ellipsoid theorem of Foucart and Liao (2024, Theorem 1), which I credit as established prior work. The residual-frame perspective in Theorem 9 echoes full-spark frame geometry (Alexeev, Cahill, and Mixon, 2012), specialized here to an exact convex lower bound on two-assay holdout variance at redundancy two.
+
+\section{Model, Nuisance Projection, and Exact Identification Counts}
+\subsection{Unsigned Incidence Rank and Nuisance-Free Contrasts}
+Let $G = (V, E)$ be a simple undirected graph with $v = |V|$ vertices and $m = |E|$ edges, and let $x_i \in \mathbb{R}^r$ ($i \in V$) be known feature vectors collected as rows of $X \in \mathbb{R}^{v \times r}$. Set $q = r(r+1)/2$. Define the unsigned edge-vertex incidence matrix $A \in \{0,1\}^{m \times v}$ with two ones in row $e = \{i,j\}$ at columns $i$ and $j$, and define the symmetric bilinear design matrix $Z \in \mathbb{R}^{m \times q}$ with row $e = \{i,j\}$ equal to the Frobenius-isometric vectorization
+
+\[
+z_{ij} = \operatorname{svec}\!\left(\frac{x_i x_j^\top + x_j x_i^\top}{2}\right) \in \mathbb{R}^q,
+\]
+where diagonal entries $(x_i)_k (x_j)_k$ carry weight $1$ and off-diagonal entries $((x_i)_k(x_j)_\ell + (x_i)_\ell(x_j)_k)/2$ carry weight $\sqrt{2}$, so that $z_{ij}^\top \operatorname{svec}(Q) = x_i^\top Q x_j$ and $\|\operatorname{svec}(Q)\|_2 = \|Q\|_F$. The noiseless model is $y = A a + Z \operatorname{svec}(Q)$.
+
+Let $\Pi = I_m - A A^+$ be the orthogonal projector onto $(\operatorname{col} A)^\perp = \ker(A^\top)$. The matrix $Q$ is uniquely identified modulo arbitrary endpoint offsets $a \in \mathbb{R}^v$ if and only if $\operatorname{rank}(\Pi Z) = q$. Indeed, any two parameter pairs producing the same observation vector satisfy $\Pi Z \operatorname{svec}(\Delta Q) = 0$; conversely, any nonzero vector in $\ker(\Pi Z)$ has image in $\operatorname{col}(A)$ and is absorbed exactly by a shift in $a$.
+
+On any connected component of $G$, the homogeneous equation $A a = 0$ forces $a_j = -a_i$ across every edge $\{i,j\}$. An odd cycle therefore forces $a \equiv 0$ on that component, whereas a bipartite component admits exactly one free alternating scalar. Writing $b(G)$ for the number of bipartite connected components of $G$ (counting isolated vertices as bipartite components), it follows immediately that
+
+\[
+\operatorname{rank}(A) = v - b(G), \qquad d := \operatorname{tr}(\Pi) = m - v + b(G).
+\]
+Here $d$ is the dimension of the nuisance-free contrast space. In a bipartite graph, alternating even cycles span $\ker(A^\top)$; in a nonbipartite graph, contrasts also include walks joining two odd cycles at a vertex or along a path. Throughout, \textit{generic} means holding for all feature matrices $X \in \mathbb{R}^{v \times r}$ outside a proper algebraic hypersurface.
+
+\subsection{Global Unrestricted Minimum}
+\begin{theorem}[Sharp Unrestricted Minimum]\label{thm:m0}
+For every integer $r \ge 2$, identifying $Q \in \operatorname{Sym}^2(\mathbb{R}^r)$ modulo arbitrary endpoint offsets requires at least
+\[
+m_0(r) = q + r + 3 = \frac{r(r+1)}{2} + r + 3
+\]
+distinct unordered pairs, and this minimum is attained generically by a connected graph on $r + 3$ endpoints. For $r = 1$, the minimum is $m_0(1) = 4$ (attained by a $4$-cycle).
+\end{theorem}
+\begin{proof}
+Put $R = \operatorname{rank}(A)$. Because $\operatorname{rank}([A, Z]) = R + \operatorname{rank}(\Pi Z)$, full identification of $Q$ requires $m \ge q + R$. I claim that every simple graph with $R \ge 4$ satisfies $m \le \binom{R}{2}$.
+
+Discard isolated vertices (which contribute $0$ to both $m$ and $R$). A connected nonbipartite component of incidence rank $d_k$ has $d_k$ vertices and at most $\binom{d_k}{2}$ edges. A connected bipartite component of incidence rank $d_k$ has $d_k + 1$ vertices and at most $\lfloor (d_k + 1)^2 / 4 \rfloor$ edges. For $d_k \ge 4$, $\lfloor (d_k + 1)^2 / 4 \rfloor \le \binom{d_k}{2}$; for $d_k \in \{1, 2, 3\}$, the bipartite maxima are $1, 2, 4$, each exceeding $\binom{d_k}{2}$ by exactly $1$. Suppose $G$ has $s$ non-isolated components of ranks $d_1, \dots, d_s$ summing to $R \ge 4$. Then
+\[
+\binom{R}{2} - \sum_{k=1}^s \binom{d_k}{2} = \sum_{1 \le k < \ell \le s} d_k d_\ell.
+\]
+
+If $s \ge 3$, this cross-term sum is at least $\binom{s}{2} \ge s$, absorbing at most one unit of bipartite excess per component. If $s = 2$ and $R \ge 4$, then $d_1 d_2 \ge 3 \ge 2$, again absorbing both components. If $s = 1$, the single-component bound applies directly. This proves $m \le \binom{R}{2}$ for all $R \ge 4$. For $R \in \{1, 2, 3\}$, the maximum edge counts are $1, 2, 4$, all strictly below $q + R$ whenever $r \ge 2$ ($q \ge 3$).
+
+Combining $q + R \le m \le \binom{R}{2}$ yields $R(R - 3) \ge 2q = r(r+1)$. At $R = r + 2$, $(r+2)(r-1) = r(r+1) - 2 < 2q$, forcing $R \ge r + 3$ and therefore $m \ge q + r + 3$. Notice that this lower bound permits disconnected graphs and assumes no genericity.
+
+To prove attainability for $r \ge 2$, take $v = r + 3$ vertices with features $x_0 = 0$, $x_i = e_i$ ($1 \le i \le r$), $x_{r+1} = s := \sum_{i=1}^r e_i$, and $x_{r+2} = 2s$. Measure the star from $0$ to all $r+2$ other vertices, all $\binom{r}{2}$ pairs among $\{1, \dots, r\}$, every pair $\{i, r+1\}$ ($1 \le i \le r$), and the single edge $\{1, r+2\}$. The total edge count is $(r+2) + \binom{r}{2} + r + 1 = q + r + 3$. Setting $z_{ij} := y_{ij} - y_{0i} - y_{0j} = x_i^\top Q x_j - 2a_0$ for every nonstar measured edge, let $c := -2a_0$. Then $Q$ and $a$ are recovered uniquely in closed form:
+\[
+c = 2 z_{1, r+1} - z_{1, r+2}, \qquad
+Q_{ij} = z_{ij} - c \;\; (1 \le i < j \le r), \qquad
+Q_{ii} = z_{i, r+1} - c - \sum_{j \neq i} Q_{ij},
+\]
+
+followed by $a_0 = -c/2$ and $a_j = y_{0j} - a_0$ for $j \ge 1$. Because this $(q+r+3) \times (q+r+3)$ joint design $[A, Z]$ is nonsingular at an explicit rational feature assignment, its determinant is a nonzero polynomial in $X$, establishing generic identification. For $r = 1$, a $4$-cycle yields a nonzero alternating contrast $(x_1 - x_3)(x_2 - x_4) Q$ generically, whereas fewer than four edges on a simple graph admit neither an even cycle nor two joined odd cycles, leaving zero contrast dimension.
+\end{proof}
+\subsection{Connected Fixed-Vertex Minimum}
+\begin{theorem}[Sharp Connected Fixed-Vertex Minimum]\label{thm:fixed-v}
+Let $r \ge 2$ and require $G$ to be connected with all $v$ vertices participating. The sharp generic minimum number of pair measurements is:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item impossible for $v < r + 3$;
+\item $q + v$ for $r + 3 \le v < 2r + 2$;
+\item $q + v - 1$ for $v \ge 2r + 2$.
+\end{itemize}
+\end{theorem}
+\begin{proof}
+For $v < r + 3$, Theorem 1 shows that $\operatorname{rank}(A) \le v \le r + 2$, which is impossible. For a connected graph on $v$ vertices, $\operatorname{rank}(A) = v - 1$ if $G$ is bipartite and $\operatorname{rank}(A) = v$ otherwise, so $m \ge q + v - 1$ always, with $m \ge q + v$ unless $G$ is bipartite.
+
+Suppose $G$ is bipartite with bipartition $(L, R)$. Define the within-part difference subspaces $U_L = \operatorname{span}\{x_i - x_{i'} : i, i' \in L\}$ and $U_R = \operatorname{span}\{x_j - x_{j'} : j, j' \in R\}$. If $U_L$ is a proper subspace of $\mathbb{R}^r$, pick a nonzero $u \perp U_L$; then $u^\top x_i = \gamma$ is constant on $L$, so the nonzero symmetric matrix $Q = u u^\top$ produces edge values $x_i^\top (uu^\top) x_j = \gamma (u^\top x_j)$, which are absorbed identically by shifting $a_j \mapsto a_j + \gamma (u^\top x_j)$ on $R$. Symmetrically, identification requires $\dim U_L = \dim U_R = r$, forcing $|L| \ge r + 1$, $|R| \ge r + 1$, and hence $v \ge 2r + 2$.
+
+Thus for $r + 3 \le v < 2r + 2$, any identifying connected graph is nonbipartite and requires $m \ge q + v$. Attaching $v - (r+3)$ pendant leaves to the Theorem 1 witness attains $q + v$ edges (each leaf adds one observation that determines its own offset). For $v \ge 2r + 2$, place $0, e_1, \dots, e_r$ on $L$ and $0, e_1, \dots, e_r$ on $R$; take the two stars joining each zero vertex to the opposite part ($2r+1$ edges forming a spanning tree), add the $q$ cross-edges $(e_i^L, e_j^R)$ for $1 \le i \le j \le r$, and attach any remaining $v - 2r - 2$ vertices as leaves. The resulting connected bipartite graph has $q + v - 1$ edges, and four-cycle contrasts through the two zero anchors recover every entry $Q_{ij}$ directly, proving generic full rank after fixing one gauge scalar.
+\end{proof}
+\subsection{Dense Comparison Panels and a Contrast-Dimension Counterexample}
+\begin{proposition}[Generic Rank of Complete and Complete Bipartite Panels]\label{prop:complete-bipartite}
+\mbox{}\par\vspace{-2pt}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item On the complete graph $K_v$ ($v \ge 3$), the generic projected rank is $\operatorname{rank}(\Pi_{K_v} Z_{K_v}) = \min(q, v(v-3)/2)$.
+\item On the complete bipartite graph $K_{s,t}$ with within-part difference-span dimensions $p = \dim U_L$, $h = \dim U_R$, and intersection dimension $j = \dim(U_L \cap U_R)$, the projected rank is exactly $ph - \binom{j}{2}$. Generically, $p = \min(r, s-1)$, $h = \min(r, t-1)$, and $j = \max(0, p + h - r)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For $K_v$, the contrast dimension is $\binom{v}{2} - v = v(v-3)/2$. For $v \le r+1$, features $0, e_1, \dots, e_{v-1}$ allow arbitrary prescription of all $\binom{v-1}{2}$ off-diagonal entries of $Q$, leaving $\binom{v-1}{2} - 1 = v(v-3)/2$ degrees of freedom after the common shift $c = -2a_0$. For $v = r+2$, features $0, e_1, \dots, e_r, s$ prescribe all off-diagonal pairs and all $r$ diagonal pairs with $s$, yielding $q - 1 = (r+2)(r-1)/2$ after quotienting $c$. For $v \ge r+3$, $K_v$ contains the Theorem 1 witness.
+
+For $K_{s,t}$, fixing one anchor vertex in each part shows that four-cycle contrasts span the nuisance-free contrast space and map bilinear rows onto the image of $U_L \otimes U_R$ under symmetrization $u \otimes v \mapsto (u \otimes v + v \otimes u)/2$. The kernel of symmetrization on $U_L \otimes U_R$ consists of skew-symmetric tensors in $U_L \otimes U_R$; any skew-symmetric tensor in $U_L \otimes U_R$ also lies in $U_R \otimes U_L$ and hence in $\Lambda^2(U_L \cap U_R)$, whose dimension is $\binom{j}{2}$. Subtracting from $\dim(U_L \otimes U_R) = ph$ yields $ph - \binom{j}{2}$.
+\end{proof}
+\textit{Diagnostic consequence.} At $r = 10$, the complete bipartite panel $K_{2, 56}$ possesses $d = 112 - (58 - 1) = 55 = q$ independent nuisance-free contrasts, yet Proposition 1 gives $\operatorname{rank}(\Pi Z) = 1 \cdot 10 - 0 = 10$, leaving $45$ interaction directions completely unidentifiable. Contrast-dimension counting alone is therefore insufficient for identifiability; $K_{2, 56}$ (rank $10$) and $K_{13}$ (rank $55$) provide sharp adversarial negative and positive controls for rank implementations.
+
+\section{Erasure Robustness and Constrained Missing-Graph Rigidity}
+In real experimental libraries, cloning dropouts, sequencing under-coverage, or lethal single-guide failures routinely remove a small number of measured pairs. I call a graph $G$ \textbf{$k$-erasure robust} at rank $r$ if deleting any $k$ edges from $G$ still leaves $\operatorname{rank}(\Pi_{G'} Z_{G'}) = q$ for generic features $X \in \mathbb{R}^{v \times r}$.
+
+\subsection{Exact Erasure Theorem at the Minimum Endpoint Count \texorpdfstring{$v = r + 3$}{v=r+3}}
+\begin{theorem}[Complement-Forest Erasure Theorem at $v = r + 3$]\label{thm:forest}
+Let $r \ge 2$ and $v = r + 3$ with generic features $X \in \mathbb{R}^{v \times r}$. Let $G$ be the measured graph, $H = \overline{G}$ the missing-pair graph on the same $v$ vertices, $t = |E(H)|$, $h$ the number of connected components of $H$ (counting isolated vertices), and $b = b(G)$ the number of bipartite components of $G$. Then
+\[
+q - \operatorname{rank}(\Pi_G Z_G) = t - v + h + \max(0, 3 - h) - b.
+\]
+In particular:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item $G$ identifies $Q$ generically \textbf{if and only if} $H = \overline{G}$ is a forest with at least $3$ components (equivalently, a forest with at most $r$ edges).
+\item $G$ is $1$-erasure robust \textbf{if and only if} $H$ is a matching of size at most $\min(\lfloor v/2 \rfloor, r - 1)$.
+\item $G$ is $2$-erasure robust \textbf{if and only if} $G = K_{r+3}$ ($H$ empty), and no graph on $v = r + 3$ vertices is $3$-erasure robust.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Let $P \in \mathbb{R}^{v \times 2}$ be a two-dimensional Gale matrix spanning $\ker([\mathbf{1}, X]^\top)$, with rows $p_i^\top \in \mathbb{R}^2$ summing to zero (Connelly et al., 2023, Lemma 3.3). Any symmetric matrix $M = X Q X^\top + \mathbf{1}a^\top + a\mathbf{1}^\top$ satisfies $M P = \mathbf{1} c^\top$ for some $c \in \mathbb{R}^2$. Conversely, letting $J = I_v - \mathbf{1}\mathbf{1}^\top / v$, $MP = \mathbf{1}c^\top$ implies $JMJ P = 0$ and $JMJ \mathbf{1} = 0$. Since $\operatorname{col}(JX) = (\operatorname{span}\{\mathbf{1}, P\})^\perp$, there is a unique symmetric $Q$ with $JMJ = (JX)Q(JX)^\top$, and the remainder $M - XQX^\top$ has zero double centering and therefore equals $\mathbf{1}a^\top + a\mathbf{1}^\top$ for a unique $a$. Thus the joint parameter kernel $\ker([A_G, Z_G])$ is isomorphic to the space of symmetric matrices $M$ supported on the diagonal and $E(H)$ satisfying $MP = \mathbf{1}c^\top$.
+
+Taking the $2 \times 2$ determinant of row $i$ of $MP = \mathbf{1}c^\top$ with $p_i$ eliminates the diagonal entry $M_{ii}$:
+\[
+\sum_{j : \{i,j\} \in E(H)} M_{ij} \det(p_i, p_j) = \det(p_i, c), \qquad i \in V.
+\]
+
+For generic $X$, every pairwise determinant $\det(p_i, p_j)$ ($i \neq j$) is nonzero and every $p_i \neq 0$. Defining oriented edge variables $f_{ij} := M_{ij}\det(p_i, p_j) = -f_{ji}$ turns this system into the standard oriented incidence (flow) equation on $H$ with right-hand side $\det(p_i, c)$. For a given $c$, this system is solvable if and only if $\det(\sum_{i \in C} p_i, c) = 0$ on every connected component $C$ of $H$. Because any full-rank $P$ with $\sum_i p_i = 0$ is realized as a Gale matrix of some $X$, the component sums $\sum_{i \in C} p_i$ span dimension $\min(2, h - 1)$ generically, leaving $\max(0, 3 - h)$ free coordinates for $c$. Once $c$ and the $t - v + h$ cycle-space variables of $H$ are chosen, every diagonal entry $M_{ii}$ is uniquely determined by $MP = \mathbf{1}c^\top$. Hence $\dim\ker([A_G, Z_G]) = t - v + h + \max(0, 3 - h)$. The $Q = 0$ subspace of this kernel is $\ker(A_G)$, of dimension $b(G)$. Subtracting $b(G)$ gives the exact rank defect formula.
+
+If $Q$ is identifiable, Theorem 1 requires $\operatorname{rank}(A_G) \ge r + 3 = v$, so $b(G) = 0$. Both nonnegative terms $t - v + h$ (cycle rank of $H$) and $\max(0, 3 - h)$ must therefore vanish, so $H$ is a forest with $h \ge 3$ components. Conversely, if $H$ is a forest with $h \ge 3$, any two vertices in different components of $H$ are adjacent in $G$, and any two vertices in the same component of $H$ share a common neighbor in another component, so $G$ is connected and contains a measured triangle drawn from three components ($b = 0$), yielding full rank.
+
+For $1$-erasure robustness, adding any single measured edge to $H$ must preserve the forest-with-$\ge 3$-components condition: any component of $H$ with $\ge 3$ vertices contains a $2$-path whose closing edge creates a missing triangle, so $H$ must be a matching, and adding one edge leaves at least $3$ components iff $|E(H)| \le r - 1$. For $2$-erasure robustness, any existing missing edge can be completed to a triangle by two erasures, forcing $H = \emptyset$ ($G = K_{r+3}$); deleting any three edges forming a triangle from $K_{r+3}$ destroys identification, so $3$-erasure robustness is impossible at $v = r + 3$.
+\end{proof}
+At $r = 10$ ($v = 13$), Theorem 3 forces \textbf{$68$}, \textbf{$72$}, and \textbf{$78$} assays for $0$, $1$, and $2$ failures respectively. Notably, missing $10$ edges in a tree preserves full rank, whereas missing a triangle on $\{0, 1, 2\}$ together with a disjoint $7$-edge path on $\{3, \dots, 10\}$ (leaving $\{11, 12\}$ isolated) causes rank defect $1$ at the exact same $68$-assay count on $13$ vertices.
+
+\subsection{Global One-Erasure Minimum Over All Graphs}
+Adding a single extra endpoint breaks the $v = r + 3$ bottleneck for every $r \ge 6$.
+
+\begin{theorem}[Sharp Global One-Erasure Minimum]\label{thm:m1}
+For $r \ge 2$, the minimum number of pair assays over all simple graphs (with any number of endpoints) that generically identifies $Q$ after any single assay failure is
+\[
+m_1(r) = \begin{cases}
+q + r + 4, & 2 \le r \le 5, \\
+q + r + 5, & r \ge 6.
+\end{cases}
+\]
+At $r = 10$, adding a $14$th endpoint reduces the one-failure budget from $72$ assays ($13$ endpoints) to \textbf{$70$ assays ($14$ endpoints)}.
+\end{theorem}
+\begin{proof}
+\textbf{Lower bound.} Any $1$-erasure robust panel must retain at least $q + r + 3$ edges after deleting one edge, so $m \ge q + r + 4$ always. For $2 \le r \le 5$, a matching of size $r - 1 \le \lfloor (r+3)/2 \rfloor$ in Theorem 3 attains $m = \binom{r+3}{2} - (r-1) = q + r + 4$.
+
+Now assume $r \ge 6$ and suppose for contradiction that a $1$-erasure robust graph $G$ has $m = q + r + 4$ edges. Set $d := r + 3 \ge 9$, so $m = \binom{d}{2} - (d - 4)$. Every single-edge deletion leaves $q + d$ edges and incidence rank at least $d$ (Theorem 1), hence exactly $d$. Since $m > d + 1$, $G$ contains an edge redundant for $\operatorname{rank}(A_G)$, so $\operatorname{rank}(A_G) = d$ as well. If $G$ has $s \ge 2$ non-isolated components of ranks $d_1, \dots, d_s$ summing to $d$, then as in Theorem 1, $m \le \sum_k \binom{d_k}{2} + s = \binom{d}{2} - \sum_{k < \ell} d_k d_\ell + s$. Concentrating all excess above $1$ into a single component minimizes $\sum_{k<\ell} d_k d_\ell \ge (s - 1)d - \binom{s}{2}$. The concave quadratic $f(s) = (s-1)d - \binom{s}{2} - s$ satisfies $f(2) = d - 3 > d - 4$ and $f(d) = \binom{d}{2} - d > d - 4$ for $d \ge 9$, ruling out disconnected graphs. A single bipartite component has at most $\lfloor (d+1)^2 / 4 \rfloor < \binom{d}{2} - (d - 4)$ edges for $d \ge 9$. Hence $G$ must be a single nonbipartite component on $v = d = r + 3$ vertices omitting $r - 1$ edges. For $r \ge 6$, $r - 1 > \lfloor (r+3)/2 \rfloor$, so $H$ cannot be a matching, contradicting Theorem 3. Therefore $m_1(r) \ge q + r + 5$ for all $r \ge 6$.
+
+\textbf{Construction and exact integer witness for $r \ge 6$.} Take $v = r + 4$ vertices consisting of two hubs $\{1, 2\}$, three distinguished leaves $\{u, s, t\}$, and $v - 5$ ordinary nonhubs. Measure the hub-hub edge $\{1,2\}$, the three hub-leaf edges $\{1, s\}, \{1, t\}, \{2, u\}$, and the complete graph $K_{v-2}$ on all $v - 2$ nonhubs. The measured graph has $4 + \binom{r+2}{2} = q + r + 5 = q + v + 1$ edges and incidence rank $v$, so the combined $(q+v+1) \times (q+v)$ design $[A, Z]$ has a left kernel of dimension at least $1$. I construct an explicit integer feature matrix for which the left kernel is one-dimensional and nonzero on every single measured edge; deleting any one edge then leaves an invertible square design.
+
+Represent a row dependence vector $c \in \ker([A, Z]^\top)$ as a symmetric zero-diagonal matrix $D \in \mathbb{R}^{v \times v}$ supported on $E(G)$. Then $c \in \ker([A, Z]^\top)$ iff $D\mathbf{1} = 0$ and $X^\top D X = 0$. Let $P \in \mathbb{R}^{v \times 3}$ be a Gale matrix spanning $\ker([\mathbf{1}, X]^\top)$. Decomposing $\mathbb{R}^v$ into $\operatorname{span}(\mathbf{1})$, centered features, and $\operatorname{col}(P)$, every symmetric $D$ satisfying $D\mathbf{1} = 0$ and $X^\top D X = 0$ has the representation
+\[
+D = P B^\top + B P^\top, \qquad B \in \mathbb{R}^{v \times 3}, \quad B^\top \mathbf{1} = 0,
+\]
+
+unique up to the skew gauge $B \mapsto B + PK$ ($K^\top = -K$). The zero diagonal imposes $p_i^\top b_i = 0$ for every $i$.
+
+Using a generic column change on $P$, set $p_1 = (1, 0, 0)^\top$, $p_2 = (0, 1, 0)^\top$, and write nonhub rows as $p_i = (x_i, y_i, z_i)^\top$ with $\sum_{i \ge 3} x_i = \sum_{i \ge 3} y_i = -1$, $\sum_{i \ge 3} z_i = 0$, and $z_i \neq 0$. Fixing the skew gauge so $b_1 = 0$ and $b_2 = (d, 0, 0)^\top$, the diagonal and missing hub-nonhub equations force
+\[
+b_i = \left(\nu_i,\; -d x_i + \mu_i,\; \frac{d x_i y_i - \nu_i x_i - \mu_i y_i}{z_i}\right)^\top, \qquad i \ge 3,
+\]
+
+where only $\mu_u, \nu_s, \nu_t$ may be nonzero. Putting $\alpha_i = x_i / z_i$, $\beta_i = y_i / z_i$, and $M = \sum_{i \ge 3} x_i y_i / z_i$, the constraint $\sum_i b_i = 0$ reduces to the linear system
+\[
+\mu_u = -d, \qquad \nu_s + \nu_t = -d, \qquad \nu_s \alpha_s + \nu_t \alpha_t = d(M + \beta_u).
+\]
+
+Whenever $\alpha_s \neq \alpha_t$, this uniquely determines $B$ up to scaling by $d$. Normalizing $d = 1$ gives $D_{12} = 1$, $D_{2u} = \mu_u = -1$, $D_{1s} = \nu_s = (M + \beta_u + \alpha_t)/(\alpha_s - \alpha_t)$, $D_{1t} = \nu_t = -1 - \nu_s$, and for all nonhub pairs $i \neq j$,
+\[
+D_{ij} = z_i z_j (\alpha_i - \alpha_j)(\beta_i - \beta_j) + (\alpha_i - \alpha_j)(z_i \nu_j - z_j \nu_i) + (\beta_i - \beta_j)(z_i \mu_j - z_j \mu_i).
+\]
+
+For an explicit integer feature witness valid for every $r \ge 6$, put $N = r + 1$, label the nonhubs $j = 0, \dots, N-1$ and $*$, assign $u = 0, s = 1, t = 2$, and set $p_j = (j, j^2, 1)^\top$ and $p_* = (-1 - S_1, -1 - S_2, -N)^\top$, where $S_k = \sum_{j=0}^{N-1} j^k$. Define column $j$ of $X$ ($1 \le j \le N-1$) to have $+1$ at nonhub $j$, $-1$ at nonhub $0$, $-j$ at hub $1$, $-j^2$ at hub $2$, and $0$ elsewhere; then $[\mathbf{1}, X]$ has rank $r+1$ and $P^\top [\mathbf{1}, X] = 0$. Since $\alpha_* = (N-1)/2 + 1/N$ and $\beta_* = (N-1)(2N-1)/6 + 1/N$ are non-integral for $N \ge 7$, all $\alpha_i$ and all $\beta_i$ are distinct, and
+\[
+M = S_3 - \frac{(1 + S_1)(1 + S_2)}{N} = \frac{(N^2 - 1)(N(N-1) - 4)}{12} - \frac{1}{N} > (N-1)^2.
+\]
+
+Thus $\mu_u = -1$, $\nu_s = -M - 2$, and $\nu_t = M + 1$ are all nonzero, and every nonhub pair $D_{ij}$ factors into strictly nonzero terms ($D_{u,j} = z_j(-\beta_j)(1-\alpha_j)$, $D_{s,j} = z_j(1-\alpha_j)(1-\beta_j-\nu_s)$, $D_{t,j} = z_j(2-\alpha_j)(4-\beta_j-\nu_t)$, $D_{u,s} = -\nu_s$, $D_{u,t} = 4 - 2\nu_t$, $D_{s,t} = 3 + \nu_s - \nu_t$). Every single-edge deletion therefore leaves a nonsingular $(q+r+4) \times (q+r+4)$ matrix over $\mathbb{Q}$ (and over $\mathbb{Z}$ in the unscaled monomial basis with diagonal entries $x_{ia} x_{ja}$ and off-diagonal entries $x_{ia} x_{jb} + x_{ib} x_{ja}$, which differs from $\operatorname{svec}$ by an invertible diagonal column scaling that preserves rank and left kernels), proving generic $1$-erasure robustness. At $r = 10$ ($N = 11$), $M = 11659/11$, $\nu_s = -11681/11$, and $\nu_t = 11670/11$. For $r = 1$, the counting shortcut in Theorem 6 below shows $m_1(1) = 6$, attained by $K_4$.
+\end{proof}
+\subsection{Constrained Missing-Graph Rigidity for Arbitrary Endpoint Counts}
+\begin{theorem}[Constrained Rigidity Reduction]\label{thm:rigidity}
+Let $v \ge r + 3$, set $d = v - r - 1 \ge 2$ and $n = d - 1$, and let $P \in \mathbb{R}^{v \times d}$ be a generic Gale matrix of $[\mathbf{1}, X]$ written after column change as $p_i = \ell_i(z_i, 1)$ with $\ell_i \neq 0$, $z_i \in \mathbb{R}^n$, $\sum_i \ell_i = 0$, and $\sum_i \ell_i z_i = 0$. On the missing-pair graph $H = \overline{G}$ ($t = |E(H)|$), let $R_H(z)$ be the standard $t \times vn$ infinitesimal rigidity matrix with edge row $(z_i - z_j)^\top (u_i - u_j)$, and let $\widetilde{r}(H)$ be its rank restricted to the $d$-codimensional subspace of velocities $u = (u_1, \dots, u_v) \in (\mathbb{R}^n)^v$ satisfying
+\[
+\sum_{i=1}^v \ell_i u_i = 0, \qquad \sum_{i=1}^v \ell_i z_i^\top u_i = 0.
+\]
+Then
+\[
+q - \operatorname{rank}(\Pi_G Z_G) = t - \widetilde{r}(H) - b(G).
+\]
+\end{theorem}
+\begin{proof}
+Every row dependence $D \in \operatorname{Sym}^2(\mathbb{R}^v)$ of $[A_G, Z_G]$ satisfies $D\mathbf{1} = 0$ and $X^\top D X = 0$, hence takes the form $D = P B^\top + B P^\top$ with $B^\top \mathbf{1} = 0$, modulo the $\binom{d}{2}$-dimensional skew gauge $B \mapsto B + PK$ (injective since $\operatorname{rank}(P) = d$). The zero diagonal $p_i^\top b_i = 0$ parameterizes each row uniquely as $b_i = \ell_i(u_i, -z_i^\top u_i)$ for $u_i \in \mathbb{R}^n$, under which $B^\top \mathbf{1} = 0$ becomes the exact $d$ linear constraints above (independent for generic $z_i$). Each missing edge $\{i, j\} \in E(H)$ imposes
+\[
+D_{ij} = -\ell_i \ell_j (z_i - z_j)^\top (u_i - u_j) = 0.
+\]
+
+Hence the joint dependence space $\ker([A_G, Z_G]^\top)$ has dimension $vn - d - \binom{d}{2} - \widetilde{r}(H)$. Equating this to the algebraic dimension $m - v + b(G) - \operatorname{rank}(\Pi_G Z_G)$ with $m = \binom{v}{2} - t$ and using $\binom{v}{2} - v - vn + d + \binom{d}{2} = q$ yields $q - \operatorname{rank}(\Pi_G Z_G) = t - \widetilde{r}(H) - b(G)$.
+\end{proof}
+At $v = r + 4$ ($n = 2$), Theorem 5 gives a fast necessary screen: any subgraph on $k \ge 2$ vertices of $H$ has unconstrained planar rigidity rank at most $2k - 3$. Consequently, \textbf{every $4$-vertex subset of $H$ must span at most $3$ missing edges} for $2$-erasure robustness at $v = r + 4$: even a missing $4$-cycle alone violates this requirement, because losing its two measured chords creates a missing $K_4$ ($6 > 2 \cdot 4 - 3 = 5$). This explains why $2$-erasure optimal graphs at $v = r + 4$ naturally have high-girth missing graphs.
+
+\subsection{Global Two-Erasure Minimum for Every Rank \texorpdfstring{$r \ge 1$}{r>=1}}
+\begin{theorem}[Complete Global Two-Erasure Hierarchy]\label{thm:m2}
+For every positive integer rank $r \ge 1$, the minimum number of pair assays over all simple graphs (with any number of endpoints) that generically identifies $Q$ after any two arbitrary assay failures is
+\[
+m_2(r) = \begin{cases}
+8, & r = 1, \\
+10, & r = 2, \\
+q + r + 6, & r \ge 3.
+\end{cases}
+\]
+In addition, for every $r \ge 1$ and $k \ge 0$, any $k$-erasure robust graph satisfies the general counting bound $m \ge \operatorname{rank}(A) + q + k$, which together with Theorem 1 yields $m_0(1) = 4$, $m_1(1) = 6$ ($K_4$), and $m_2(1) = 8$ ($K_5$ minus two disjoint edges).
+\end{theorem}
+\begin{proof}
+\textbf{General counting bound and $r = 1$.} Given any $k$-erasure robust graph $G$ with $m$ edges, retain as many linearly independent rows of $A$ as possible in a subset of size $m - k$. If all $m - k$ retained rows are independent for $A$, their contrast dimension is $0 < q$, impossible. Otherwise, the surviving rows retain all $\operatorname{rank}(A)$ independent incidence rows and must still yield contrast dimension at least $q$, forcing $(m - k) - \operatorname{rank}(A) \ge q$, i.e., $m \ge \operatorname{rank}(A) + q + k$. For $r = 1$, every nontrivial incidence contrast $c$ produces a nonzero polynomial $\sum_{ij} c_{ij} x_i x_j$ because edge monomials are distinct, so generic $k$-erasure robustness is equivalent to $m \ge \operatorname{rank}(A) + 1 + k$. By the component bound of Theorem 1, $m \le 5$ ($k=1$) and $m \le 7$ ($k=2$) are impossible; $K_4$ ($m=6$, $\operatorname{rank}(A)=4$) and $K_5$ minus two disjoint edges ($m=8$, $\operatorname{rank}(A)=5$) attain $m_1(1)=6$ and $m_2(1)=8$.
+
+\textbf{Lower bound for $r \ge 2$.} For $r \ge 6$, deleting any single edge from a $2$-erasure robust graph $G$ leaves a $1$-erasure robust graph $G'$, so Theorem 4 immediately forces $|E(G)| \ge m_1(r) + 1 = q + r + 6$. For $2 \le r \le 5$, Theorem 4 gives $m_2(r) \ge q + r + 5$. Suppose equality $m = q + r + 5$ holds and put $d := r + 3 \in \{5, 6, 7, 8\}$. By the counting shortcut $m \ge \operatorname{rank}(A) + q + 2$, $\operatorname{rank}(A) \le d$, while Theorem 1 forces $\operatorname{rank}(A) \ge d$, so $\operatorname{rank}(A) = d$ and $m = \binom{d}{2} - (d - 5)$. If $G$ has $s \ge 2$ active components, the cross-term bound of Theorem 4 gives $m \le \binom{d}{2} - [(s-1)d - \binom{s}{2} - s]$, whose bracket strictly exceeds $d - 5$ for all $d \ge 5$ (by concavity in $s$ and endpoint checks at $s = 2, d$). A single bipartite component has at most $\lfloor (d+1)^2 / 4 \rfloor < \binom{d}{2} - (d - 5)$ edges for $d \in \{5, 6, 7, 8\}$. Thus $G$ must be nonbipartite on $v = d = r + 3$ active vertices, where Theorem 3 forces $G = K_{r+3}$ for $2$-erasure robustness. Equality $\binom{d}{2} = \binom{d}{2} - (d - 5)$ holds only at $d = 5$ ($r = 2$, attained by $K_5$, $m_2(2) = 10$). For $r = 3$, $K_6$ attains $m_2(3) = 15 = q + r + 6$.
+
+\textbf{Exact finite-field base certificates ($r = 4$ and $r = 10$).} Throughout both finite-field certificates, I represent the bilinear block in the unscaled integer monomial basis ($x_{ia} x_{ja}$ on diagonal columns and $x_{ia} x_{jb} + x_{ib} x_{ja}$ on off-diagonal columns), which differs from $\operatorname{svec}$ by an invertible diagonal scaling preserving rank and left kernels.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textit{Base case $r = 4$ ($v = 8$, $m = 20$):} Measure $G^{(4)} = K_8 \setminus C_8$ (omitting the $8$-cycle on $\{0, \dots, 7\}$). With integer features drawn row-by-row from Python's \texttt{Random(0)} on $\{-1000, \dots, 1000\}$, exact Gauss--Jordan elimination over $\mathbb{F}_{2^{31}-1}$ certifies that the $20 \times 18$ integer design $[A, Z_{\mathrm{int}}]$ has rank $18$ and a two-dimensional left kernel basis $u, v \in \mathbb{F}_{2^{31}-1}^{20}$ whose $2 \times 2$ minors $u_i v_j - u_j v_i \not\equiv 0 \pmod{2^{31}-1}$ for all $\binom{20}{2} = 190$ edge pairs (zero vanishing $2 \times 2$ minors).
+\item \textit{Base case $r = 10$ ($v = 14$, $m = 71$):} Number endpoints $0, \dots, 13$ and define the $20$-edge missing graph $H_0$ as the $14$-vertex, $21$-edge Heawood incidence graph of the Fano plane, given by pairs $(i, 7 + (i+s) \bmod 7)$ for $0 \le i < 7$ and $s \in \{0, 1, 3\}$, with the single edge $(0, 7)$ restored as measured. On $G_0 = K_{14} \setminus H_0$ ($71$ edges) with \texttt{Random(0)} integer features, exact Gauss--Jordan elimination over $\mathbb{F}_{2^{31}-1}$ certifies that the $71 \times 69$ design has rank $69$ and a two-dimensional left kernel basis $u, v \in \mathbb{F}_{2^{31}-1}^{71}$ with $u_i v_j - u_j v_i \not\equiv 0 \pmod{2^{31}-1}$ for all $\binom{71}{2} = 2{,}485$ edge pairs (zero vanishing $2 \times 2$ minors).
+\end{itemize}
+
+In both base cases, deleting any two rows $\{i, j\}$ leaves a square integer matrix that is nonsingular \textbf{over $\mathbb{F}_{2^{31}-1}$}: any nonzero $\mathbb{F}_{2^{31}-1}$-dependence among the remaining rows extends by zeros at $i, j$ to a nonzero vector $\alpha u + \beta v$ in the full $\mathbb{F}_{2^{31}-1}$ left kernel, forcing $u_i v_j - u_j v_i \equiv 0 \pmod{2^{31}-1}$, a contradiction. Because each surviving square determinant is nonzero modulo $2^{31}-1$, it is nonzero in $\mathbb{Z}$ and hence in $\mathbb{R}$. The product of all surviving deletion determinants is therefore a nonzero polynomial in $X$, proving generic $2$-erasure robustness at $r = 4$ and $r = 10$.
+
+\textbf{Vertex-extension lemma.} Suppose $G$ on $v = r + 4$ vertices has $m = q + v + 2$ edges, is generically $2$-erasure robust, and its missing graph $H = \overline{G}$ is triangle-free and contains two vertices $a, b$ at missing-graph distance at least $4$ (allowing $\infty$). Add a new vertex $w$ and omit only $\{w, a\}$ and $\{w, b\}$, measuring all other $v - 2 = r + 2$ edges from $w$. The enlarged graph has $m' = m + (r+2) = q' + v' + 2$ edges (where $q' = (r+1)(r+2)/2$, $v' = r + 5$) and triangle-free missing graph $H'$. I prove it is generically $2$-erasure robust at rank $r + 1$.
+
+In the $3$-dimensional Gale representation of Section 4.2, a two-dimensional left kernel associates to every measured edge a nonzero vector in $\mathbb{R}^2$, and $2$-erasure robustness is equivalent to these vectors being pairwise nonparallel. Fix generic Gale data for $G$ in the gauge $p_a = (1,0,0)^\top$, $p_b = (0,1,0)^\top$, $b_a = 0$, $b_b = (d, 0, 0)^\top$, where $d = D_{ab}, \nu_i = D_{ai}, \mu_i = D_{bi} \in \mathbb{R}^2$ collect coefficients across both kernel basis elements. Because $\operatorname{dist}_H(a, b) \ge 4$, $\{a, b\}$ is measured ($d \neq 0$) and no vertex $i$ is missing to both $a$ and $b$, so at least one of $\nu_i, \mu_i$ is nonzero for every $i \neq a, b$.
+
+Introduce the new Gale row $p_w = \epsilon(\alpha, \beta, 1)^\top$ (subtracting $\epsilon(\alpha, \beta, 1)^\top$ from one chosen old nonhub row $r_0$ to preserve zero column sums), and rescale the new vertex's unknown vector as $b_w = \epsilon \widetilde{b}_w$ with $\widetilde{b}_w = (\widetilde{b}_{w,1}, \widetilde{b}_{w,2}, \widetilde{b}_{w,3})^\top \in \mathbb{R}^3$. For $\epsilon \neq 0$, dividing the two missing-edge equations $D_{wa} = 0$ and $D_{wb} = 0$ by $\epsilon$ and the diagonal equation $p_w^\top b_w = 0$ by $\epsilon^2$ gives the equivalent rescaled subsystem $\widetilde{b}_{w,1} = 0$, $d\alpha + \widetilde{b}_{w,2} = 0$, and $\alpha\widetilde{b}_{w,1} + \beta\widetilde{b}_{w,2} + \widetilde{b}_{w,3} = 0$. In the column-sum constraint $\sum_{i \in V} b_i + \epsilon \widetilde{b}_w = 0$, the variable $\widetilde{b}_w$ carries a factor of $\epsilon$ and vanishes identically at $\epsilon = 0$, while the $-\epsilon(\alpha, \beta, 1)^\top$ compensation in row $r_0$ likewise vanishes in all old diagonal and missing-edge equations at $\epsilon = 0$. Consequently, setting $\epsilon = 0$ yields a block lower-triangular coefficient matrix $M_{\mathrm{enlarged}}(0) = \left(\begin{smallmatrix} M_{\mathrm{old}} & 0 \\ C_{\mathrm{new}} & L \end{smallmatrix}\right)$, where $M_{\mathrm{old}}$ is the old gauge-fixed constraint matrix (nullity $2$ and full row rank) and $L = \left(\begin{smallmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ \alpha & \beta & 1 \end{smallmatrix}\right)$ has $\det(L) = 1$. Hence $\operatorname{rank}(M_{\mathrm{enlarged}}(0)) = \operatorname{rank}(M_{\mathrm{old}}) + 3$, exhibiting an explicit nonvanishing maximal minor at $\epsilon = 0$ (exact nullity $2$, matching the lower bound from row count; verified directly in exact rational arithmetic on the $r = 4$ $C_8$ system, where $\operatorname{rank}(M_{\mathrm{old}}) = 17$ on $17 \times 19$, $\operatorname{rank}(M_{\mathrm{enlarged}}(0)) = 20$ on $20 \times 22$, and $\operatorname{rank}(M_{\mathrm{enlarged}}(1/1000)) = 20$). By continuity of determinants, the rescaled system retains exact nullity $2$ for all sufficiently small $\epsilon \neq 0$, with $\widetilde{b}_w = (0, -d\alpha, d\alpha\beta)^\top$ (independent of $\epsilon$ once $d$ is evaluated on a kernel vector) and all old edge vectors varying continuously and remaining pairwise nonparallel. Dividing each new measured edge coefficient $D_{wi} = p_w^\top b_i + p_i^\top (\epsilon\widetilde{b}_w)$ by $\epsilon$ and taking $\epsilon \to 0$ gives
+\[
+W_i(\alpha, \beta) = z_i(\alpha - \alpha_i)(\beta - \beta_i) d + (\alpha - \alpha_i)\nu_i + (\beta - \beta_i)\mu_i, \qquad i \neq a, b.
+\]
+
+For each $i$, $d$ and any nonzero $\nu_i$ or $\mu_i$ are nonparallel (from the old $2$-erasure property), so $W_i(\alpha, \beta)$ spans $\mathbb{R}^2$ and is generically nonzero and nonparallel to every old edge vector. For distinct $i, j \neq a, b$: if $\nu_i \neq 0$ and $\mu_j \neq 0$, specializing to $\alpha = \alpha_j, \beta = \beta_i$ makes $W_i$ and $W_j$ nonzero multiples of the distinct nonparallel old vectors $\nu_i$ and $\mu_j$ (and symmetrically if $\mu_i, \nu_j \neq 0$). Otherwise, both vertices have $\mu_i = \mu_j = 0$ (sharing missing neighbor $b$, so $\{i,j\}$ is measured by triangle-freeness of $H$, hence $D_{ij} \neq 0$; the case $\nu_i = \nu_j = 0$ is identical). Writing $a_i = \nu_i / z_i$ and removing nonzero scalar factors, $W_i$ and $W_j$ reduce to $a_i + (\beta - \beta_i)d$ and $a_j + (\beta - \beta_j)d$. If their $2 \times 2$ determinant vanished identically in $\beta$, its linear term would force $a_i - a_j \parallel d$, and its constant term would force $a_i - a_j = (\beta_i - \beta_j)d$, which implies $D_{ij} = z_i z_j (\alpha_i - \alpha_j)[(\beta_i - \beta_j)d + a_j - a_i] = 0$, contradicting $D_{ij} \neq 0$. Thus all pairwise $2 \times 2$ determinants are nonzero polynomials, proving generic $2$-erasure robustness at rank $r + 1$.
+
+\textbf{Finite extension chain ($5 \le r \le 9$).} Starting from the triangle-free missing graph $C_8$ at $r = 4$, for each $j = 0, 1, 2, 3$ add vertex $w_j$ with missing edges to the opposite cycle pair $\{j, j + 4\}$. Because opposite pairs are disjoint, no path of length $\le 3$ between an unused opposite pair can pass through an earlier $w_{j'}$ (whose two neighbors are disjoint from $\{j, j+4\}$), so $\operatorname{dist}(j, j+4) = 4$ persists across all four insertions, establishing $m_2(r) = q + r + 6$ for $r = 5, 6, 7, 8$. Finally, add $w_4$ with missing edges to $\{w_0, w_2\}$: their neighbor sets $\{0, 4\}$ and $\{2, 6\}$ are disjoint and nonadjacent in $C_8$, so $\operatorname{dist}(w_0, w_2) = 4$, establishing $r = 9$.
+
+\textbf{Infinite periodic anchor chain ($r \ge 10$).} Starting from $H_0$ at $r = 10$, add $w_0$ with missing edges to $0$ and $4$. Because $0$ and $4$ lie in the same bipartition class of the Heawood graph and their unique common Heawood neighbor was $7$ (with $\{0, 7\}$ restored as measured), $\operatorname{dist}_{H_0}(0, 4) = 4$ (via $0\text{--}8\text{--}1\text{--}11\text{--}4$). For each $k \ge 1$, add $w_k$ with missing edges to $w_{k-1}$ and $c_k$, where the old anchors cycle periodically with period $4$:
+\[
+(c_1, c_2, c_3, c_4) = (9, 3, 12, 0), \qquad c_{k+4} = c_k.
+\]
+
+The four anchors are distinct and pairwise nonadjacent in $H_0$ ($N_{H_0}(9) = \{1, 2, 6\}$ and $N_{H_0}(12) = \{2, 4, 5\}$, both disjoint from $\{0, 3\}$). Consecutive anchors lie in opposite bipartition classes and therefore have distance $\ge 3$ in $H_0$, which persists after extensions (no new vertex is adjacent to two distinct anchors). Anchors two steps apart remain distinct and nonadjacent (distance $\ge 2$). Any path from $w_{k-1}$ to $c_k$ of length $\le 3$ before inserting $w_k$ must leave the chain at some $w_j$ with $0 \le k - 1 - j \le 2$: for $j \ge 1$, reaching $c_j$ takes $k - j$ steps, after which reaching $c_k$ requires at least $4 - (k - j)$ additional steps by the anchor distances; for $j = 0$ ($k \in \{1, 2, 3\}$), vertices $0$ and $4$ have distance $\ge 3$ from $9$ ($k=1$) and are distinct and nonadjacent to $3$ ($k=2$) and $12$ ($k=3$). Thus $\operatorname{dist}(w_{k-1}, c_k) \ge 4$ and triangle-freeness hold at every step indefinitely, completing the proof for all $r \ge 1$.
+\end{proof}
+\subsection{General \texorpdfstring{$k$}{k}-Erasure Vertex-Cover Obstruction and Three-Erasure Bounds}
+\begin{theorem}[Vertex-Cover Obstruction and Sharp Three-Erasure Thresholds]\label{thm:three-erasure}
+\mbox{}\par\vspace{-2pt}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textup{(General $k$-Erasure Obstruction)} For arbitrary features $X \in \mathbb{R}^{v \times r}$, if $G$ is $k$-erasure robust at rank $r$, then every $r$-vertex subset $T \subset V$ must leave at least $k + 1$ measured edges outside $T$:
+\[
+\min_{|T| = r} |E(G[V \setminus T])| \ge k + 1.
+\]
+Equivalently, every $(v - r)$-vertex subset spans at most $\binom{v - r}{2} - k - 1$ missing edges.
+\item \textup{(Global Three-Erasure Lower Bound)} For every $r \ge 3$, $m_3(r) \ge q + r + 8$.
+\item \textup{(Sharp Fixed-Endpoint Three-Erasure Minimum at $v = r + 4$)} For every $r \ge 9$ ($v = r + 4 \ge 13$), the sharp generic $3$-erasure minimum on exactly $v = r + 4$ endpoints is
+\[
+m_3(r;\, v = r + 4) = \binom{v}{2} - \left\lfloor \frac{2v}{3} \right\rfloor,
+\]
+attained by omitting disjoint $3$-vertex paths (plus a single edge if $v \equiv 2 \pmod 3$, or an isolate if $v \equiv 1 \pmod 3$). At $r = 10$ ($v = 14$), this yields exactly \textbf{$82$ assays} on $14$ endpoints (against the global lower bound $73$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\textbf{Part (1).} Suppose some $r$-subset $T \subset V$ leaves at most $k$ measured edges inside $V \setminus T$, and erase all of them. Choose a nonzero vector $u \in \mathbb{R}^r$ orthogonal to the at most $r - 1$ differences $\{x_i - x_{i'} : i, i' \in T\}$, so $u^\top x_i = \gamma$ is constant on $T$. Because every surviving edge $\{i, j\}$ has at least one endpoint in $T$, the nonzero rank-one matrix $Q = u u^\top$ yields
+\[
+x_i^\top (uu^\top) x_j = \gamma (u^\top x_i) + \gamma (u^\top x_j) - \gamma^2,
+\]
+
+which is absorbed identically by endpoint offsets $a_i = \gamma (u^\top x_i) - \gamma^2 / 2$. Hence $Q$ is unidentifiable, proving $\min_{|T|=r} |E(G[V \setminus T])| \ge k + 1$. Note this justifies the $4$-vertex obstruction at $v = r + 4$ without assuming full surviving incidence rank.
+
+\textbf{Part (2).} Deleting one edge from a $3$-erasure robust graph leaves a $2$-erasure robust graph, so Theorem 6 forces $m_3(r) \ge q + r + 7$ for $r \ge 3$. Suppose equality $m = q + r + 7$ holds and set $d := r + 4 \ge 7$. By Theorem 1 and the general counting bound $m \ge \operatorname{rank}(A) + q + 3$ (Theorem 6), $R := \operatorname{rank}(A) \in \{d - 1, d\}$. Discard isolated vertices; no single-edge component can exist because its edge carries zero contrast and removing it would leave a $3$-erasure robust graph with fewer edges.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textit{Case $R = d - 1 = r + 3 \ge 6$:} Since $\binom{R}{2} = q + 2r + 3$, at $r = 3$ ($R = 6$) one has $m = 16 > 15 = \binom{6}{2}$, impossible. For $r \ge 4$ ($R \ge 7$), $m = \binom{R}{2} - (R - 7)$. Any disconnected graph ($s \ge 2$) incurs a cross-term-minus-$s$ penalty of at least $R - 3 > R - 7$, and a single bipartite component has at most $\lfloor (R+1)^2 / 4 \rfloor < \binom{R}{2} - (R - 7)$ edges for $R \ge 7$. The only remaining case is a single nonbipartite component on $v = r + 3$ vertices, ruled out by Theorem 3.
+\item \textit{Case $R = d = r + 4 \ge 7$:} Here $m = \binom{d}{2} - (2d - 9)$. If $G$ has $s \ge 3$ active components, the cross-term-minus-$s$ penalty is at least $2d - 6 > 2d - 9$ (by concavity and endpoints $s = 3, d$); if $s = 2$, both components have rank at least $2$ (no single-edge component), giving penalty at least $2(d - 2) - 2 = 2d - 6 > 2d - 9$. A single bipartite component has at most $\lfloor (d+1)^2 / 4 \rfloor < \binom{d}{2} - (2d - 9)$ edges for $d \ge 8$; at $d = 7$ ($r = 3$), equality requires $K_{4,4}$, where erasing $3$ edges incident to one vertex leaves a pendant edge plus $K_{3,4}$ whose projected rank is $2 \cdot 3 - \binom{2}{2} = 5 < q = 6$ (Proposition 1). The remaining case is a single nonbipartite component on $d$ vertices omitting $2d - 9$ edges. However, by Part (1) at $v = r + 4, k = 3$, every $4$-vertex subset spans at most $2$ missing edges, so $H$ contains no triangle and no $4$-vertex connected component; hence $H$ is a disjoint union of isolates, single edges, and $2$-edge paths, with at most $\lfloor 2d/3 \rfloor$ edges. Since $2d - 9 > \lfloor 2d/3 \rfloor$ for every $d \ge 7$, this is a contradiction, proving $m_3(r) \ge q + r + 8$.
+\end{itemize}
+
+\textbf{Part (3).} Part (1) gives the lower bound $\binom{v}{2} - \lfloor 2v/3 \rfloor$ on $v = r + 4$ vertices. Conversely, let $H$ be any disjoint union of $3$-vertex paths, single edges, and isolates on $v \ge 13$ vertices (packing up to $\lfloor 2v/3 \rfloor$ missing edges), and let $H'$ be obtained by adding any $3$ deleted edges to $H$ (giving $t' \le \lfloor 2v/3 \rfloor + 3 \le v - 2$ missing edges for $v \ge 13$). Every induced subgraph of $H'$ on $s \ge 4$ vertices has at most $\lfloor 2s/3 \rfloor + 3 < 3s/2$ edges and therefore a vertex of degree at most $2$ (trivially true for $s \le 3$), so inducting by removing a degree-$\le 2$ vertex proves that all $t'$ rows of the unconstrained planar rigidity matrix $R_{H'}(z)$ are linearly independent generically.
+
+By Theorem 5, the restricted rank $\widetilde{r}(H')$ equals $t'$ whenever the $3$ linear velocity constraints $Cu = \sum_i \ell_i (u_i, z_i^\top u_i)$ map the ordinary flex space $\ker R_{H'}(z)$ onto $\mathbb{R}^3$. Because $t' \le v - 2$, $H'$ has at least $2$ connected components. If $H'$ has at least $3$ components, uniform translations on two independent components map onto two distinct planes $(L_J a, V_J^\top a)$ (where $(V_J, L_J) = \sum_{i \in J} p_i$) that generically span $\mathbb{R}^3$. If $H'$ has exactly $2$ components, $t' = v - 2$ forces both to be trees; choosing a component $J$ of size $\ge 3$, a leaf $i \in J$ with neighbor $j$, and a velocity $u_i \perp (z_i - z_j)$ supported only at $i$ yields an ordinary flex whose image under $C$ lies outside the translation plane iff $(z_i - V_J / L_J)^\top u_i \neq 0$, which holds generically (verified by placing a third vertex of $J$ off the line through $z_i, z_j$). Finally, since $H'$ is disconnected with either $\ge 3$ components or $2$ tree components (the larger containing a nonadjacent pair), its complement $G'$ is connected and contains a triangle ($b(G') = 0$). Theorem 5 gives zero rank defect for every deletion triple, and intersecting the finitely many generic Zariski-open sets yields a single generic feature assignment surviving all triples.
+\end{proof}
+\section{Fundamental Identifiability--Precision Tradeoffs and Exact Diagnostics}
+Theorems 1--7 establish the exact algebraic thresholds for noiseless identification. I now prove that operating near these minimal-redundancy thresholds imposes unavoidable noise amplification, and I derive exact one-factorization diagnostics that expose single-assay failure cliffs invisible to rank checks and global condition numbers. Throughout this section, assume independent homoscedastic measurement noise $\operatorname{Cov}(\varepsilon) = \sigma^2 I_m$ and fixed features $X$.
+
+\subsection{Single-Assay Deletion Law and Trace Pigeonhole Bound}
+\begin{theorem}[Exact Single-Assay Deletion Law]\label{thm:deletion-law}
+Assume $S := \Pi Z$ has full column rank $q$, with $H := S^\top S$ and residual projector $P := \Pi - S H^{-1} S^\top = \Pi - U_r U_r^\top$ (where $S = U_r \Sigma_r V_r^\top$ is the thin SVD of $S$). Let $p_i := \Pi_{ii}$, $w_i := P_{ii}$, and $d_i := S^\top e_i$ for each assay $i \in \{1, \dots, m\}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item If $p_i = 0$, assay $i$ carries zero nuisance-free contrast information, and deleting it leaves $H$ unchanged ($H_{-i} = H$).
+\item If $p_i > 0$, deleting assay $i$ updates the projected information matrix by the exact rank-one downdate
+\[
+H_{-i} = H - \frac{d_i d_i^\top}{p_i}, \qquad \frac{\det(H_{-i})}{\det(H)} = 1 - \frac{d_i^\top H^{-1} d_i}{p_i} = \frac{w_i}{p_i}.
+\]
+In particular, $w_i = 0 < p_i$ destroys identifiability along one interaction direction. When $w_i > 0$, the maximum directional variance inflation factor over all nonzero interaction contrasts $c \in \mathbb{R}^q$ is
+\[
+\sup_{c \neq 0} \frac{c^\top H_{-i}^{-1} c}{c^\top H^{-1} c} = \frac{p_i}{w_i},
+\]
+attained by the contrast $c = d_i = S^\top e_i$ whenever $d_i \neq 0$ (the interaction component of the endpoint-canceling contrast $\Pi e_i$, whose variance in noise units rises from $s_i := d_i^\top H^{-1} d_i = p_i - w_i$ to $s_i + s_i^2 / w_i = s_i (p_i / w_i)$; if $w_i = p_i > 0$, then $d_i = 0$ and every nonzero contrast attains variance ratio $1$).
+\item (Trace Pigeonhole Floor) Letting $d = \operatorname{tr}(\Pi) = m - \operatorname{rank}(A)$, at least one contrast-carrying assay satisfies
+\[
+\max_{i :\, p_i > 0} \frac{p_i}{w_i} \ge \frac{d}{d - q},
+\]
+with $\infty$ allowed when $w_i = 0$.
+\item (Raw Holdout SD Floor) Let $K$ be the orthogonal projector onto $\operatorname{col}([A, Z])$ of rank $k = \operatorname{rank}(A) + q$. The best linear unbiased predictor of a held-out noiseless pair mean $y_i$ has variance $\sigma^2 K_{ii} / (1 - K_{ii})$ if $K_{ii} < 1$ and is unidentifiable if $K_{ii} = 1$. Consequently, $\max_i \sqrt{K_{ii}/(1-K_{ii})} \ge \sqrt{k/(m-k)}$, and keeping every held-out pair SD at most $B\sigma$ requires at least $m \ge \lceil k(1 + B^{-2}) \rceil$ assays.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+When $p_i = \|\Pi e_i\|_2^2 = 0$, every contrast $u \in \operatorname{col}(\Pi)$ has $u_i = 0$, so removing coordinate $i$ preserves $\operatorname{col}(\Pi)$ and $H$ identically. When $p_i > 0$, the subspace of old contrasts vanishing at coordinate $i$ is $\{u \in \operatorname{col}(\Pi) : u^\top (\Pi e_i) = 0\}$, whose orthogonal projector is $\Pi_{-i} = \Pi - (\Pi e_i)(\Pi e_i)^\top / p_i$. Thus $H_{-i} = Z^\top \Pi_{-i} Z = H - d_i d_i^\top / p_i$. Conjugating by $H^{-1/2}$ yields $H^{-1/2} H_{-i} H^{-1/2} = I_q - (H^{-1/2} d_i)(H^{-1/2} d_i)^\top / p_i$, whose $q-1$ eigenvalues equal $1$ and whose smallest eigenvalue equals $1 - d_i^\top H^{-1} d_i / p_i = (\Pi_{ii} - (S H^{-1} S^\top)_{ii}) / p_i = w_i / p_i$. When $w_i > 0$, inverting this spectrum gives $\sup_{c \neq 0} (c^\top H_{-i}^{-1} c) / (c^\top H^{-1} c) = p_i / w_i$, attained at $c = d_i$ by Sherman--Morrison: $d_i^\top H_{-i}^{-1} d_i = s_i + s_i^2 / (p_i - s_i) = s_i p_i / w_i$.
+
+Since $\sum_{i: p_i > 0} p_i = \operatorname{tr}(\Pi) = d$ and $\sum_{i: p_i > 0} w_i = \operatorname{tr}(P) = d - q$, averaging $w_i / p_i$ with weights $p_i / d$ yields $\min_{i: p_i > 0} (w_i / p_i) \le (d - q) / d$, proving (3). Part (4) follows identically by downdating an orthonormal basis of $\operatorname{col}([A, Z])$ and applying $\sum_i K_{ii} = k$.
+\end{proof}
+\subsection{Severe Noise Floors at Minimal One- and Two-Erasure Budgets}
+\begin{theorem}[Exact Two-Erasure Precision Floor at Redundancy Two]\label{thm:two-erasure-sd}
+Let any linear design matrix of size $m \times (m - 2)$ ($m \ge 3$) have full column rank $m - 2$, with residual projector $P = I_m - K = U U^\top$ ($U \in \mathbb{R}^{m \times 2}$, $U^\top U = I_2$). Under independent unit-variance noise $\sigma^2 I_m$, the covariance matrix of the best linear unbiased predictions of any two deleted noiseless observations $J = \{i, j\}$ is $\sigma^2 (P_{JJ}^{-1} - I_2)$ (unidentifiable if $P_{JJ}$ is singular), and
+\[
+\min_{|J| = 2} \lambda_{\min}(P_{JJ}) \le \frac{2}{m}\!\left(1 - \cos\frac{\pi}{m}\right).
+\]
+Consequently, some normalized linear combination of two deleted assay means suffers prediction standard deviation at least
+\[
+\sigma \sqrt{\frac{m}{2(1 - \cos(\pi / m))} - 1} \;\sim\; \frac{\sigma m^{3/2}}{\pi}.
+\]
+\end{theorem}
+\begin{proof}
+Let $V \in \mathbb{R}^{m \times (m-2)}$ be an orthonormal basis for the fitted column space ($V V^\top = K = I_m - P$). Downdating rows $J$ gives prediction error covariance $\sigma^2 V_J (I_{m-2} - V_J^\top V_J)^{-1} V_J^\top = \sigma^2 [(I_2 - V_J V_J^\top)^{-1} - I_2] = \sigma^2 (P_{JJ}^{-1} - I_2)$. Let $u_i^\top \in \mathbb{R}^2$ denote the rows of $U$, with $h_i := \|u_i\|_2^2$ summing to $\operatorname{tr}(P) = 2$. If any $u_i = 0$ or two rows are parallel, $\min_{|J|=2} \lambda_{\min}(P_{JJ}) = 0$. Otherwise, orient $u_1, \dots, u_m$ (multiplying rows by $\pm 1$ as needed, which preserves the spectrum of every $2 \times 2$ block $P_{JJ}$) into the half-open interval $[0, \pi)$ with angles $0 \le \phi_1 < \dots < \phi_m < \pi$, giving cyclic angular gaps $\theta_i = \phi_{i+1} - \phi_i > 0$ for $1 \le i < m$ and $\theta_m = \pi - (\phi_m - \phi_1) > 0$ summing to $\pi$. Setting $\tau := \min_{|J|=2} \lambda_{\min}(P_{JJ})$ and evaluating the Rayleigh quotient of $P_{\{i, i+1\}}$ on the unit vector $(h_i^{-1/2}, -h_{i+1}^{-1/2})^\top / \sqrt{h_i^{-1} + h_{i+1}^{-1}}$ for $1 \le i < m$, and on $(h_m^{-1/2}, +h_1^{-1/2})^\top / \sqrt{h_m^{-1} + h_1^{-1}}$ for the wrap-around pair $\{m, 1\}$ (where $\langle u_m, u_1 \rangle = \sqrt{h_m h_1}\cos(\phi_m - \phi_1) = -\sqrt{h_m h_1}\cos\theta_m$), yields in every case
+\[
+\tau \le \frac{2 h_i h_{i+1}}{h_i + h_{i+1}}(1 - \cos\theta_i) \le \frac{h_i + h_{i+1}}{2}(1 - \cos\theta_i).
+\]
+
+Dividing by $1 - \cos\theta_i$ and summing over $i = 1, \dots, m$ yields $\tau \sum_{i=1}^m (1 - \cos\theta_i)^{-1} \le \sum_{i=1}^m h_i = 2$. Because $\theta \mapsto (1 - \cos\theta)^{-1} = \frac{1}{2}\csc^2(\theta/2)$ is strictly convex on $(0, \pi)$, Jensen's inequality gives $\sum_{i=1}^m (1 - \cos\theta_i)^{-1} \ge m / (1 - \cos(\pi/m))$, proving the bound. Over unrestricted linear designs, equality is attained by the equal-norm residual frame with rows $\sqrt{2/m}(\cos(j\pi/m), \sin(j\pi/m))$.
+\end{proof}
+At the global two-erasure minimum $m = 71$ ($r = 10$), Theorem 9 forces a worst two-assay prediction standard deviation exceeding \textbf{$190\sigma$} (and at least one marginal SD above \textbf{$134\sigma$}; full precision $190.4439\sigma$ and $134.6642\sigma$ in \texttt{verify\_\allowbreak{}q2\_\allowbreak{}paper.py}) even under optimal conditioning. Similarly, on the exact $70$-assay one-erasure witness of Theorem 4, the residual space is one-dimensional and spanned by $c / \|c\|_2$, giving exact held-out multiplier $\sqrt{\|c\|_2^2 / c_i^2 - 1}$; for the hub-hub edge $c_{12} = 1$, exact rational evaluation yields a hub-deletion raw noise multiplier of \textbf{$63{,}984.57\times$}. Minimal-rank designs prove sharp algebraic limits, whereas practical screens must budget well above the algebraic floor (e.g., $\lceil k(1 + B^{-2}) \rceil \ge 77$ assays for $k=69, B=3$) and optimize $\min_i w_i / p_i$ (Figure~\ref{fig:thresholds}).
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_thresholds_and_tradeoff.pdf}
+\caption{\textbf{Exact erasure assay hierarchy and precision cost of minimal redundancy.} \textbf{(A)} Excess pair assays above $q(r) = r(r+1)/2$ for global $0$-, $1$-, and $2$-erasure robustness (Theorems~\ref{thm:m0}, \ref{thm:m1}, and~\ref{thm:m2}) compared with the minimum-endpoint regime $v = r + 3$ (Theorem~\ref{thm:forest}), marking the $r = 6$ phase transition ($m_1(r): q+r+4 \to q+r+5$) and the rank-$10$ ($q = 55$) budgets: global $68/70/71$ versus fixed $v = 13$ budgets $68/72/78$. \textbf{(B)} Universal two-assay holdout standard-deviation floor for any rank-$(m-2)$ design (Theorem~\ref{thm:two-erasure-sd}) against the asymptotic law $m^{3/2}/\pi$, reaching $\ge 190.4\sigma$ at $m = 71$. The inset plots the Theorem~\ref{thm:deletion-law} trace-pigeonhole floor $d/(d-q)$ at $q = 55$, marking Norman et al. (2019) at $d - q = 5$ ($12.0\times$).}
+\label{fig:thresholds}
+\end{figure}
+
+\subsection{Basis-Invariant Nuisance Inflation and Feature-Shift Invariance}
+\begin{proposition}[Principal-Angle Nuisance Cost and Shift Invariance]\label{prop:nuisance-inflation}
+Assume $Z$ and $S = \Pi Z$ have full column rank $q$, with $G_0 = Z^\top Z$, $H = S^\top S$, and let $U_Z \in \mathbb{R}^{m \times q}$ be any orthonormal column basis of $Z$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item The worst-case variance inflation factor caused by introducing unrestricted endpoint offsets is coordinate-invariant and equals
+\[
+\mathcal{V} := \sup_{c \neq 0} \frac{c^\top H^{-1} c}{c^\top G_0^{-1} c} = \frac{1}{\sigma_{\min}(\Pi U_Z)^2} \ge \left(\frac{\sigma_{\min}(Z)}{\sigma_{\min}(S)}\right)^2 \ge \left(\frac{\kappa_2(S)}{\kappa_2(Z)}\right)^2.
+\]
+\item Under any common translation $x_i' = x_i + b$ ($b \in \mathbb{R}^r$) of all single-perturbation features, $\Pi Z' = \Pi Z$ identically.
+\item Under feature-matrix perturbations $\widetilde{S} = S + \Delta$, if $\eta := \|\Delta H^{-1/2}\|_2 < 1$, then $(1-\eta)^2 H \preceq \widetilde{S}^\top \widetilde{S} \preceq (1+\eta)^2 H$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Write $Z = U_Z R$ with $R \in \mathbb{R}^{q \times q}$ invertible and set $u = R^{-\top} c$. Then $c^\top G_0^{-1} c = \|u\|_2^2$ while $c^\top H^{-1} c = u^\top (U_Z^\top \Pi U_Z)^{-1} u$, whose maximum over $\|u\|_2 = 1$ is $\sigma_{\min}(\Pi U_Z)^{-2}$. The lower bounds follow from $\sigma_{\max}(S) \le \sigma_{\max}(Z)$ and $\sigma_{\min}(S) \ge \sigma_{\min}(\Pi U_Z)\sigma_{\min}(Z)$. For translation invariance, $x_i'^\top Q x_j' - x_i^\top Q x_j = (x_i^\top Q b + \frac{1}{2}b^\top Q b) + (x_j^\top Q b + \frac{1}{2}b^\top Q b) \in \operatorname{col}(A)$ for every $Q$, so $\Pi(Z' - Z) = 0$. Part (3) follows by the triangle inequality applied to the isometry $S H^{-1/2}$.
+\end{proof}
+\subsection{Exact Leave-One-Physical-Assay-Out Projected PRESS}
+When tuning ridge regularization $\lambda > 0$ for the nuisance-eliminated estimator $\widehat{W}_\Pi(\lambda) = (H + \lambda I_q)^{-1} S^\top Y$, applying standard leave-one-row-out cross-validation directly to the already projected rows $(\Pi Z, \Pi Y)$ is invalid: $\Pi Y$ mixes the deleted assay $i$ into other rows. For example, on a $4$-cycle ($d = 1$), deleting any physical edge leaves a tree with zero contrasts, whereas deleting one row from $\Pi Y$ artificially retains the $1$-dimensional contrast.
+
+\begin{proposition}[Physical-Assay Projected PRESS]\label{prop:press}
+For $\lambda > 0$, define $P_\lambda := \Pi - S(H + \lambda I_q)^{-1} S^\top$ and $r_\lambda := P_\lambda Y$. For every assay $i$ with $p_i = \Pi_{ii} > 0$, $(P_\lambda)_{ii} > 0$, and the exact residual of predicting assay $i$ from the model fitted with physical assay $i$ deleted is
+\[
+Y_i - \widehat{Y}_i^{(-i)}(\lambda) = \frac{(r_\lambda)_i}{(P_\lambda)_{ii}},
+\]
+with unit-length contrast error $\sqrt{p_i}\,(r_\lambda)_i / (P_\lambda)_{ii}$ along $\Pi e_i / \sqrt{p_i}$. In addition, $P_\lambda (Y + A a) = P_\lambda Y$ identically for any endpoint shift $a \in \mathbb{R}^v$, so both the PRESS-selected $\lambda^*$ and $\widehat{W}_\Pi(\lambda^*)$ are strictly invariant to arbitrary endpoint offsets.
+\end{proposition}
+\begin{proof}
+The operator $I_m - P_\lambda$ is the exact hat matrix of joint regression on $[A, Z]$ with unpenalized $a$ and ridge penalty $\lambda \|W\|_F^2$. Because $p_i > 0$, deleting row $i$ preserves $\operatorname{rank}(A)$ and leaves the restriction of $P_\lambda$ to $\operatorname{col}(\Pi)$ strictly positive definite, giving $(P_\lambda)_{ii} > 0$. Choosing an independent column basis for $\operatorname{col}(A)$ (eliminating any bipartite gauge in $A$) and applying Sherman--Morrison to the joint penalized Gram matrix yields $Y_i - \widehat{Y}_i^{(-i)} = (r_\lambda)_i / (1 - (I_m - P_\lambda)_{ii}) = (r_\lambda)_i / (P_\lambda)_{ii}$. Because the restriction of $\Pi e_i$ to the retained rows $\{j \neq i\}$ equals $-A_{-i}(A^+ e_i) \in \operatorname{col}(A_{-i})$ (orthogonal to the training residuals of the leave-one-out fit), multiplying by $\sqrt{p_i}$ gives the exact unit-contrast error. Finally, $\Pi A = 0$ and $S^\top A = Z^\top \Pi A = 0$ imply $P_\lambda A = 0$.
+\end{proof}
+\subsection{Sequential One-Edge and Batch Information Updates}
+\begin{proposition}[Exact One-Edge and Batch Updates; Failure of Fixed Lookahead]\label{prop:batch}
+Let $W = \operatorname{diag}(\sigma_e^{-2})$, $G = A^\top W A$, $B = G^+ A^\top W Z$, and $H = Z^\top W Z - Z^\top W A G^+ A^\top W Z$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item Adding a single assay $(a^\top, z^\top)$ with noise variance $\sigma^2$ adds \textbf{zero} information about $Q$ if $a \notin \operatorname{row}(A)$, and otherwise updates $H_{\mathrm{new}} = H + d d^\top / (\sigma^2 + a^\top G^+ a)$ with $d = z - B^\top a$, reducing the variance of a target contrast $c$ by $\Delta(c) = (c^\top H^{-1} d)^2 / (\sigma^2 + a^\top G^+ a + d^\top H^{-1} d)$.
+\item More generally, adding a batch $(A_+, Z_+)$ with covariance $\Sigma_+ \succ 0$ updates
+\[
+H_{\mathrm{new}} = H + L^\top C (C^\top V C)^{-1} C^\top L,
+\]
+where $L = Z_+ - A_+ B$, $V = \Sigma_+ + A_+ G^+ A_+^\top$, and $C$ is an orthonormal basis of $\ker((A_+ P_{\ker A})^\top)$.
+\item (No Fixed Lookahead Suffices) On a $4$-vertex path $\{12, 23, 34\}$, adding $\{13\}$ creates an odd triangle with zero individual information gain even though $\{13, 24\}$ creates a contrast. More generally, starting from one edge of an even cycle $C_{2h}$ ($h \ge 2$), every proper subset of the remaining $2h - 1$ edges has zero contrast dimension; only the full $(2h-1)$-edge batch yields nonzero information.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Decomposing the new nuisance vector as $\hat{a}(u) + h + k$ with $h \perp \ker A$ and $k \in \ker A$, minimizing the quadratic objective first in $h$ produces the residual covariance $V = \Sigma_+ + A_+ G^+ A_+^\top$ with interaction coefficient $-L$, and minimizing over $k \in \ker A$ projects onto $\ker((A_+ P_{\ker A})^\top) = \operatorname{col}(C)$, yielding the quadratic coefficient $L^\top C (C^\top V C)^{-1} C^\top L$. Part (1) is the $1$-edge specialization. For $C_{2h}$, every proper subgraph is a forest with $d = 0$, whereas the full cycle has $d = 1$ and nonzero alternating interaction sum when two adjacent vertices carry feature $1$ and all others carry $0$ ($r=1$).
+\end{proof}
+\subsection{Remark on Noisy Two-Ellipsoid Optimal Recovery}
+Resetting $W = I_m$, $G = A^\top A$, and $B = A^+ Z$, and specializing Foucart and Liao (2024, Theorem 1) to $Y = A a + Z \Theta + E$ under deterministic Frobenius budgets $\|\Theta\|_F \le L$, $\|E\|_F \le \tau$, and unrestricted $a$, predicting a target $F a + C \Theta$ has infinite minimax squared error whenever $F \ker(A) \neq 0$, and otherwise has exact minimax squared error
+
+\[
+\inf_{\lambda > 0} (\tau^2 + \lambda L^2)\,\lambda_{\max}\!\left(F G^+ F^\top + D (H + \lambda I_q)^{-1} D^\top\right), \qquad D := C - F B,
+\]
+attained by $\widehat{T}_\lambda = F A^+ Y + D(H+\lambda I_q)^{-1} S^\top \Pi Y$ (taking one-sided limits at $\lambda \to 0^+$ or $\lambda \to \infty$ when the infimum is approached at an endpoint). Under homoscedastic random noise $\sigma^2 I_m$, the frequentist sampling variance of $\widehat{T}_\lambda$ is $\sigma^2 (F G^+ F^\top + D R H R D^\top)$ (where $R = (H + \lambda I_q)^{-1}$) while its squared bias is $\lambda^2 \|D R \Theta\|_2^2$. Consequently, the regularized posterior leverage $\sqrt{d^\top R d}$ conflates variance and bias---a distinction that proves decisive in the empirical diagnostics below.
+
+\section{Empirical Audit on Human Combinatorial CRISPR Screens}
+All algebraic certificates (\texttt{V1}--\texttt{V7}), real-screen fragility audits (\texttt{V8}--\texttt{V9}), controlled Norman-isomorphic thinning comparisons (comparing the $131$-edge Norman topology against the complete $K_{73}$ graph on the identical $73$-gene Replogle samples), and random-panel nuisance-invariance / extended-$\lambda$ checks (\texttt{V10}) are reproduced by the standalone cold-verification script \texttt{verify\_\allowbreak{}q2\_\allowbreak{}paper.py}. The multi-policy active-acquisition and nonlinear calibration benchmarks reported in Table 4 and Section 6.4 come from the companion multi-policy benchmark suite (archived alongside the repository on the identical SHA-256-verified input screens).
+
+\subsection{Datasets and Zero-Leakage Protocol}
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textbf{Norman et al. (2019) K562 CRISPRa Screen:} $105$ single-perturbation and $131$ dual-perturbation transcriptional profiles (top-$2{,}000$ highly variable genes, OLS pseudobulk residuals relative to unperturbed controls). Rank-$10$ features $X \in \mathbb{R}^{105 \times 10}$ ($q = 55$) are extracted by SVD on single perturbations only; double-perturbation targets are projected epistasis vectors $e_{ij} = \Delta_{ij} - (\Delta_i + \Delta_j) \in \mathbb{R}^{10}$. Of the $105$ singles, $73$ genes participate in at least one measured pair.
+\item \textbf{Replogle et al. (2022) $\times$ Horlbeck et al. (2018) K562 CRISPRi Screen:} $315$ shared genes spanning the complete $49{,}455$-pair genetic-interaction matrix (\texttt{K562\_\allowbreak{}gene.cdt}, verified $448 \times 448$ symmetric gene ordering) paired with Replogle single-gene transcriptional profiles. To prevent any feature-basis leakage, the rank-$10$ SVD basis is fitted strictly on Replogle single perturbations \textbf{excluded} from the Horlbeck gene set. Alongside the matrix-free full-graph audit ($O(mq^2)$, zero $m \times m$ allocation), I evaluate (a) a labeled $400$-pair, $60$-gene sparse subgraph for active-design and calibration comparisons, and (b) a controlled Norman-isomorphic thinning ensemble embedding Norman's exact $131$-edge, $73$-vertex topology onto $10$ random $73$-gene Replogle subsets to separate graph topology from feature geometry.
+\end{enumerate}
+\subsection{Headline Fragility Contrast and the \texttt{KLF1+SET} Condition-Number Paradox}
+Table 2 compares the topological and single-assay fragility diagnostics across all screen regimes.
+
+\begin{table}[t]
+\centering
+\caption{Topological and single-assay fragility diagnostics across human K562 combinatorial CRISPR screens at rank $r = 10$ ($q = 55$).}
+\label{tab:fragility}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.22}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+\textbf{Screen / Graph Regime} & \makecell[r]{\textbf{Pairs}\\$m$} & \makecell[r]{\textbf{Active}\\$v$} & \makecell[r]{\textbf{rank}\\$(A)$} & \makecell[r]{\textbf{Contr.}\\$d$} & \makecell[r]{\textbf{rank}\\$(\Pi Z)$} & \makecell[r]{\textbf{Zero-}\\\textbf{contr.}} & \makecell[r]{\textbf{LB}\\$d/(d{-}q)$} & \makecell[r]{\textbf{Max}\\$p_i/w_i$} & \makecell[r]{\textbf{Median $p_i/w_i$}\\($p_i>0$ rows)} & $\kappa_2(Z)$ & $\kappa_2(\Pi Z)$ & \makecell[r]{\textbf{Exact}\\$\mathcal{V}$} \\
+\midrule
+\textbf{Norman 2019 (CRISPRa)} & $131$ & $73$ & $71$ & $60$ & $55$ & $25$ & $12.00\times$ & $\mathbf{4{,}738.91\times}$ & \makecell[r]{$\mathbf{50.11\times}$ ($n=106$;\\[-1pt]\footnotesize all $131$: $23.52\times$)} & $1{,}186.65$ & $17{,}482.64$ & $\mathbf{162{,}747.82\times}$ \\
+\textbf{Replogle $\times$ Horlbeck (400-pair sub.)} & $400$ & $60$ & $60$ & $340$ & $55$ & $0$ & $1.19\times$ & $2.5637\times$ & $1.1523\times$ ($n=400$) & $318.31$ & $332.14$ & $60.77\times$ \\
+\textbf{Replogle $\times$ Horlbeck (full graph)} & $49{,}455$ & $315$ & $315$ & $49{,}140$ & $55$ & $0$ & $1.0011\times$ & $\mathbf{1.2587\times}$ & $\mathbf{1.00046\times}$ ($n=49{,}455$) & $116.29$ & $100.19$ & $\mathbf{29.39\times}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+\textit{Basis-invariant nuisance inflation and controlled topology thinning.} On Norman 2019, the ratio $\kappa_2(\Pi Z) / \kappa_2(Z)$ $= 14.7327\times$ implies the lower bound $\mathcal{V} \ge 217.05\times$ by Proposition 2 (note: $14.73\times$ is strictly the condition-number ratio $\kappa_2(\Pi Z)/\kappa_2(Z)$, distinct from single-assay deletion inflation $p_i/w_i$), while direct SVD of $\Pi U_Z$ reveals an exact basis-invariant nuisance inflation of \textbf{$\mathcal{V} = 162{,}747.82\times$} ($\sigma_{\min}(\Pi U_Z) = 0.002479$)---more than \textbf{$5{,}537\times$ larger} than on the complete $49{,}455$-pair Replogle $\times$ Horlbeck graph ($\mathcal{V} = 29.39\times$, $\sigma_{\min}(\Pi U_Z) = 0.1844$, notably still above $1$ even though $[\kappa_2(\Pi Z)/\kappa_2(Z)]^2 = 0.742 < 1$ because nuisance projection lowers the largest singular value slightly faster than the smallest). Across Norman's $106$ positive-contrast assays, the median deletion inflation is $50.11\times$ ($23.52\times$ across all $131$ assays when the $25$ zero-contrast rows are assigned factor $1$). To isolate graph topology from screen-specific biology, embedding Norman's exact $131$-edge, $73$-vertex topology onto $10$ random $73$-gene Replogle subsets yields full rank $55$ in $10/10$ trials with median $\max_i (p_i/w_i) = \mathbf{20{,}263.70\times}$ (range $690.41\times\text{–}73{,}632.79\times$), positive-contrast median $33.24\times$, median $\mathcal{V} = \mathbf{23{,}391.15\times}$, and median $\kappa_2(\Pi Z) = 2{,}460.55$. On the \textbf{identical} $10$ sets of $73$ Replogle genes and features, the complete graph $K_{73}$ ($2{,}628$ pairs) has median $\max_i (p_i/w_i) = \mathbf{2.46\times}$, positive-contrast median $1.010\times$, median $\mathcal{V} = \mathbf{34.88\times}$, and median $\kappa_2(\Pi Z) = 149.07$---an \textbf{$8{,}244\times$} jump in median worst-case deletion inflation and a \textbf{$671\times$} jump in median basis-invariant nuisance inflation from thinning the edge set alone. Thus the sparse topology ($d = 60$ vs $q = 55$) was sufficient to produce severe directional inflation across all ten matched feature sets.
+
+Table 3 details the $10$ most fragile gene pairs in Norman 2019, independently verified by direct post-deletion SVD refits.
+
+\begin{table}[t]
+\centering
+\caption{Ten most fragile gene pairs in the Norman et al. (2019) K562 CRISPRa screen ($r = 10$, $q = 55$, full rank $55$ on all $131$ pairs), verified by direct post-deletion SVD refits. Arrows ($\downarrow$) mark pairs whose deletion strictly \emph{reduces} the global condition number $\kappa_2(\Pi Z)$.}
+\label{tab:norman-top10}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rlrrrrrr@{}}
+\toprule
+\textbf{Rank} & \textbf{Gene Pair} & $p_i$ & $w_i$ & \makecell[r]{\textbf{Infl.}\\$p_i/w_i$} & \makecell[r]{\textbf{Raw Holdout SD}\\$\sqrt{K_{ii}/(1{-}K_{ii})}$} & \makecell[r]{\textbf{Post-Del.}\\ \textbf{Rank}} & \makecell[r]{\textbf{Post-Del.}\\$\kappa_2(\Pi Z)$} \\
+\midrule
+1 & \textbf{\texttt{KLF1+SET}} & $0.5008$ & $1.057 \times 10^{-4}$ & $\mathbf{4{,}738.91\times}$ & $97.27\times$ & $55$ & $\mathbf{17{,}465.26}$ ($\downarrow$) \\
+2 & \texttt{RHOXF2+ZBTB25} & $0.3384$ & $8.286 \times 10^{-5}$ & $4{,}083.99\times$ & $109.85\times$ & $55$ & $18{,}779.98$ \\
+3 & \texttt{RHOXF2+SET} & $0.3384$ & $8.286 \times 10^{-5}$ & $4{,}083.99\times$ & $109.85\times$ & $55$ & $18{,}779.98$ \\
+4 & \texttt{ETS2+MAPK1} & $0.7224$ & $2.740 \times 10^{-4}$ & $2{,}637.03\times$ & $60.41\times$ & $55$ & $19{,}650.70$ \\
+5 & \texttt{SNAI1+ZBTB10} & $0.4805$ & $1.926 \times 10^{-4}$ & $2{,}494.90\times$ & $72.05\times$ & $55$ & $17{,}455.73$ ($\downarrow$) \\
+6 & \texttt{CEBPE+SET} & $0.5061$ & $2.136 \times 10^{-4}$ & $2{,}369.84\times$ & $68.42\times$ & $55$ & $17{,}788.95$ \\
+7 & \texttt{CEBPB+JUN} & $0.3807$ & $2.235 \times 10^{-4}$ & $1{,}703.44\times$ & $66.89\times$ & $55$ & $19{,}686.55$ \\
+8 & \texttt{CEBPA+JUN} & $0.3807$ & $2.235 \times 10^{-4}$ & $1{,}703.44\times$ & $66.89\times$ & $55$ & $19{,}686.55$ \\
+9 & \texttt{DUSP9+SNAI1} & $0.6485$ & $4.437 \times 10^{-4}$ & $1{,}461.49\times$ & $47.46\times$ & $55$ & $17{,}864.62$ \\
+10 & \texttt{FOSB+OSR2} & $0.5966$ & $6.171 \times 10^{-4}$ & $966.79\times$ & $40.24\times$ & $55$ & $17{,}799.72$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_norman_vs_replogle_fragility.pdf}
+\caption{\textbf{Single-assay fragility and principal-angle nuisance inflation across K562 CRISPR screens ($r = 10$, $q = 55$).} \textbf{(A)} Complementary CDF $P(p_i/w_i \ge x)$ of single-assay directional variance inflation across positive-contrast pairs in Norman et al. (2019) ($n = 106$, max $4{,}739\times$), the Replogle $\times$ Horlbeck $400$-pair subgraph (max $2.56\times$), and the full $49{,}455$-pair Replogle $\times$ Horlbeck graph (max $1.26\times$). Shaded band marks the $10$-trial maximum range when Norman's exact $131$-edge, $73$-vertex topology is embedded on random Replogle subsets (median max $20{,}264\times$). \textbf{(B)} Exact basis-invariant nuisance inflation $\mathcal{V} = 1/\sigma_{\min}(\Pi U_Z)^2$ (Proposition~\ref{prop:nuisance-inflation}), comparing Norman ($162{,}748\times$) and matched thinned Replogle graphs ($23{,}391\times$) against complete $K_{73}$ ($34.9\times$), Replogle $400$-pair ($60.8\times$), and full Replogle ($29.4\times$). Inset summarizes the \texttt{KLF1+SET} condition-number paradox.}
+\label{fig:fragility}
+\end{figure}
+
+\textbf{The \texttt{KLF1+SET} condition-number paradox.} Every single assay in Table 3 preserves full numerical rank $55$ upon deletion (no assay has $w_i = 0$), and deleting the top assay \texttt{KLF1+SET} (as well as \#5 \texttt{SNAI1+ZBTB10}) causes the global condition number $\kappa_2(\Pi Z)$ to \textit{decrease} slightly ($17{,}482.64 \to 17{,}465.26$ and \texttt{17,455.73}, respectively). Yet by Theorem 8, deleting \texttt{KLF1+SET} increases the variance of the explicit endpoint-canceling contrast $c = d_i = S^\top e_i$ (weights $\Pi e_i$) from $s_i = p_i - w_i = 0.5007$ to $s_i (p_i / w_i) = 2{,}372.84$ noise units---a \textbf{$4{,}738.91\times$} explosion. Geometrically, \texttt{KLF1+SET} carries joint fitted leverage $K_{ii} = 1 - w_i = 99.9894\%$ and supplies $1 - w_i / p_i = 99.9789\%$ of the interaction Fisher information along the $H$-whitened direction $H^{-1/2} d_i$, producing a $\sqrt{4{,}738.91} \approx 68.8\times$ generalized $H$-relative norm reduction without altering the global smallest singular value $\sigma_{\min}(\Pi Z) = 0.004725$, while slightly reducing $\sigma_{\max}(\Pi Z)$. An audit based solely on rank or global condition number is completely blind to this failure cliff, whereas the projector ratio $p_i / w_i$ exposes all $106$ positive-contrast failure cliffs in a single thin SVD (Figure~\ref{fig:fragility}). The $90$th-percentile directional inflation across the $106$ positive-contrast pairs is \textbf{$888.62\times$}, and $25$ additional pairs have $p_i = 0$ and $K_{ii} = 1$, making their raw means unidentifiable if held out.
+
+\subsection{Controlled Nuisance-Invariance Verification}
+To verify Proposition 3 empirically under controlled endpoint contamination, I evaluate fixed sealed test panels ($35$ pairs on Norman, mean $d_{\text{test}} = 4.4$; $80$ pairs on the Replogle $400$-pair subgraph, mean $d_{\text{test}} = 24.2$; $5$ seeds; zero test labels exposed to selectors; projected PRESS falls back to the zero interaction estimator whenever training contrast dimension $d_{\text{train}} \le 2$) under both clean targets $Y$ and nuisance-injected targets $Y_{\text{nuis}} = Y + A a_{\text{nuis}}$ with $a_{\text{nuis}} \sim \mathcal{N}(0, 2^2 I)$. Table 4 reports representative results from the companion multi-policy benchmark, comparing fixed clean-selected training batches for the residual-invariance column and separately testing whether each acquisition policy selects the same batch under $Y$ and $Y_{\text{nuis}}$.
+
+\begin{table}[t]
+\centering
+\caption{Controlled nuisance-invariance benchmark on fixed sealed test panels ($35$ pairs on Norman, mean $d_{\mathrm{test}} = 4.4$; $80$ pairs on the Replogle $400$-pair subgraph, mean $d_{\mathrm{test}} = 24.2$; $5$ seeds; $a_{\mathrm{nuis}} \sim \mathcal{N}(0, 2^2 I)$) from the companion multi-policy benchmark suite.}
+\label{tab:invariance}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrc@{}}
+\toprule
+\makecell[l]{\textbf{Screen \&}\\ \textbf{Budget}} & \textbf{Policy} & \makecell[r]{\textbf{Clean}\\\textbf{Raw-CV MSE}} & \makecell[r]{\textbf{Clean}\\\textbf{$\Pi$-PRESS MSE}} & \makecell[r]{\textbf{Nuisance}\\\textbf{Raw-CV MSE}} & \makecell[r]{\textbf{Nuisance}\\\textbf{$\Pi$-PRESS MSE}} & \makecell[r]{\textbf{5-Seed Mean}\\\textbf{Max $|\Delta\mathrm{res}_\Pi|$}} & \makecell[c]{\textbf{Batch Identical}\\\textbf{Under $Aa_{\mathrm{nuis}}$?}} \\
+\midrule
+Norman ($n=62$) & Bilinear V-optimal & $2.767$ & $2.869$ & $10.584$ & $\mathbf{2.869}$ & $1.57 \times 10^{-14}$ & \textbf{True} \\
+Norman ($n=62$) & Full-embedding V-optimal & $2.581$ & $2.511$ & $10.921$ & $\mathbf{2.511}$ & $2.94 \times 10^{-14}$ & \textbf{True} \\
+Norman ($n=62$) & MLP-ensemble hit surrogate & $2.936$ & $3.281$ & $10.613$ & $\mathbf{3.281}$ & $1.06 \times 10^{-13}$ & \textbf{False} \\
+\addlinespace[3pt]
+Replogle sub. ($n=40$) & Bilinear V-optimal & $1.785$ & $1.272$ & $4.644$ & $\mathbf{1.272}$ & $1.07 \times 10^{-14}$ & \textbf{True} \\
+Replogle sub. ($n=40$) & Random & $3.047$ & $1.272$ & $8.923$ & $\mathbf{1.272}$ & $1.07 \times 10^{-14}$ & \textbf{True} \\
+Replogle sub. ($n=40$) & MLP-ensemble hit surrogate & $1.963$ & $1.663$ & $4.053$ & $\mathbf{1.663}$ & $2.87 \times 10^{-9}$ & \textbf{False} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+Across all policies, budgets, and both screens in the archived multi-policy benchmark, the physical-assay projected PRESS estimator $W_\Pi$ preserves contrast predictions on fixed training rows up to floating-point roundoff (5-seed mean of within-seed maxima $\le 2.87 \times 10^{-9}$, typically $\sim 10^{-14}$), achieving lower contrast MSE than unprojected CV ridge in \textbf{$69$ of $72$} policy--budget comparisons once endpoint nuisances are injected (mean raw-to-projected MSE ratios \textbf{$0.87\times$ to $7.01\times$} overall, and $2.44\times$ to $7.01\times$ across the six Table 4 representative rows; the three exceptions occur on the Replogle $400$-pair subgraph at $n = 80$ for bilinear V-optimal, $2.175$ vs $2.509$, and permuted-feature V-optimal, $0.886\times$, and at $n = 120$ for two-stage projected V-optimal, $0.916\times$). Independently, \texttt{verify\_\allowbreak{}q2\_\allowbreak{}paper.py} (\texttt{V10}) confirms strict worst-case per-seed maxima across $5$ random sealed panels under both the locked grid ($\lambda \le 10^2$) and an extended grid ($\lambda \le 10^4$) alongside the zero-interaction baseline: on Norman ($n = 62$, zero baseline $3.217$), extending $\lambda$ selects median $\lambda_\Pi^* = 3{,}000.0$ ($\lambda_{\text{raw}}^* = 100.0$) and reduces clean/nuisance $\Pi$-PRESS contrast MSE from $3.318$ (worse than zero baseline at $\lambda \le 10^2$) to $3.013$, attenuating the nuisance MSE advantage over raw CV ridge from $4.46\times$ ($14.786$ vs $3.318$) to $2.07\times$ ($6.247$ vs $3.013$; strict worst-case $|\Delta \text{res}_\Pi| = 2.09 \times 10^{-14}$); on the Replogle $400$-pair subgraph ($n = 120$, zero baseline $1.2725$), extending $\lambda$ pushes both estimators to the $\lambda = 10^4$ ceiling ($1.288$ $\Pi$-PRESS vs $1.714$ raw under nuisance, a $1.33\times$ ratio with strict worst-case $|\Delta \text{res}_\Pi| = 1.24 \times 10^{-14}$), where the zero-interaction baseline ($1.2725$) slightly outperforms both regularized fits. Every geometric design-only selector chooses the identical training batch under $Y$ and $Y + A a_{\text{nuis}}$, whereas the outcome-driven MLP-ensemble hit-acquisition surrogate (inspired by Qin et al., 2025) changes its selected batch on every budget of both screens (Figure~\ref{fig:invariance}A).
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig3_nuisance_invariance_and_honest_null.pdf}
+\caption{\textbf{Controlled nuisance invariance and regularization sensitivity on sealed test panels.} \textbf{(A)} Mean contrast-projected MSE on $5$ random sealed panels under clean targets $Y$ and nuisance-injected targets $Y + Aa_{\mathrm{nuis}}$ for locked ($\lambda \le 10^2$) and extended ($\lambda \le 10^4$) grids, alongside the zero-interaction baselines (dashed lines: $3.22$ on Norman, $1.27$ on Replogle $400$-pair). Projected $\Pi$-Ridge preserves contrast residuals to floating-point roundoff ($\Delta \le 9.5 \times 10^{-14}$ on the locked Norman comparison; see Table~\ref{tab:invariance} for the companion multi-policy sweep). \textbf{(B)} Sealed-test $p_{95}$ MSE across fixed ridge penalties $\lambda \in [10^{-3}, 10^2]$ on Norman ($n = 62$): the spread separating bilinear V-optimal acquisition from random sampling under light regularization collapses as cross-validation drives $\lambda^*$ to the grid ceiling ($100$).}
+\label{fig:invariance}
+\end{figure}
+
+\subsection{Honest Negative Findings: Falsified Calibration and Active-Acquisition Hypotheses}
+Rigorous evaluation on clean non-overwriting splits and fixed sealed panels (companion multi-policy benchmark) falsifies two natural extensions that initially looked promising under weaker protocols.
+
+\textbf{Falsification 1---Broad nonlinear error calibration from raw bilinear leverage.} On non-overwriting pair-disjoint ($131$ pairs), one-seen-endpoint ($195$ fold-edge observations across $106$ distinct edges, classified strictly by actual training vertex degrees), and zero-seen-endpoint ($42$ edges) splits of Norman 2019, controlling for single-perturbation norm product $\|x_a\|\|x_b\|$ and training degrees (descriptive partial Spearman; row-exchangeable $p$-values are not calibrated under shared-endpoint dependence):
+
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item Posterior leverage (raw posterior leverage) achieves only weak partial correlation across all four models: \textbf{Ridge} $\rho = 0.162$ (pair-disjoint), $0.158$ (\texttt{1-seen}), $0.095$ (\texttt{0-seen}); \textbf{MLP} $\rho = 0.188$, $0.233$, $0.236$; \textbf{Random Forest} $\rho = 0.134$, $0.184$, $0.171$; \textbf{MultiOutput GBDT} $\rho = 0.041$, $0.067$, $0.230$.
+\item The same pattern holds on the Replogle $\times$ Horlbeck $400$-pair subgraph (pair-disjoint raw posterior leverage $\rho = 0.141$ Ridge, $0.099$ MLP, $0.192$ RF, $0.112$ GBDT).
+\item Across both screens in the calibration splits, cross-validation on the raw ridge fits selects $\lambda^* = 100.0$ (hitting the top of the locked grid $\{10^{-3}, \dots, 10^2\}$), placing ridge deep in the shrinkage-dominated regime where the frequentist bias diagnostic (raw frequentist bias, $\rho = 0.22\text{–}0.31$ on Norman) consistently exceeds the frequentist variance diagnostic (raw frequentist variance, $\rho = -0.10\text{–}0.12$). Extended-grid sensitivity up to $\lambda = 10^4$ is audited by \texttt{verify\_\allowbreak{}q2\_\allowbreak{}paper.py}.
+\end{itemize}
+\textbf{Falsification 2---Active bilinear and projected V-optimal MSE gains on small noisy screens.} Under an unregularized or lightly regularized fixed ridge penalty ($\lambda = 0.01$), bilinear V-optimal acquisition appears to beat random sampling sharply on sealed-panel $p_{95}$ MSE (e.g., $152.9$ vs $573.5$ at Norman $n = 46$ near the $q = 55$ interpolation threshold). However, the $\lambda$-sensitivity curve shows that the observed advantage disappears under the tested cross-validation rule: once $\lambda$ is selected by LOO-CV (typically reaching $\lambda^* = 100.0$ for raw ridge, in $66$ of $72$ policy--budget means), sealed-panel $p_{95}$ MSE collapses to $13.49$ (bilinear V-optimal) vs $13.44$ (random sampling) at Norman $n = 46$, and norm-stratified ($14.95$) beats both bilinear V-optimal ($15.75$) and two-stage projected V-optimal ($15.44$) at $n = 33$. Similarly, on the Replogle $400$-pair subgraph, permuted-feature V-optimal matches or beats geometric V-optimality at $n = 180$. Although two-stage projected V-optimal produces much higher early training contrast rank ($5.2$ vs $0.4$ at Norman $n = 33$; $11.4$ vs $3.0$ at Norman $n = 46$; $16.8$ vs $0.8$ at Replogle $n = 40$), concentrating sparse edges onto early cycles increases held-out projected contrast MSE ($9.21$ vs $2.96$ for bilinear V-optimal at Norman $n = 46$, with $19.6$ zero-gain bridging picks on average; Figure~\ref{fig:invariance}B).
+
+\section{Practical Design Guidelines, Limitations, and Open Problems}
+\subsection{A Three-Step Pre-Screen Audit Protocol}
+Before committing wet-lab budget to a combinatorial pair screen, or before interpreting bilinear interaction estimates on an existing library, an investigator should run a single thin-SVD audit on the planned graph $G$ and single-perturbation features $X$:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textbf{Check exact contrast identifiability:} Compute connected components, bipartiteness $b(G)$, contrast dimension $d = m - v + b(G)$, and $\operatorname{rank}(\Pi Z)$. Verify $d \ge q$ and $\operatorname{rank}(\Pi Z) = q$ (avoiding bipartite collapses like $K_{2,56}$).
+\item \textbf{Audit directional fragility beyond condition numbers:} Compute $p_i = \Pi_{ii}$, $w_i = P_{ii}$, and $p_i / w_i$ from the thin SVD of $S = \Pi Z$ alongside the basis-invariant nuisance inflation $\mathcal{V} = 1/\sigma_{\min}(\Pi U_Z)^2$. Flag any zero-contrast edges ($p_i = 0$), any rank-critical edges ($w_i = 0$), and any high-$p_i/w_i$ cliffs (like \texttt{KLF1+SET} at $4{,}738.91\times$) even when $\kappa_2(\Pi Z)$ appears benign.
+\item \textbf{Budget above the algebraic floor:} Minimal-rank designs ($68$, $70$, or $71$ pairs at $r=10$) incur extreme noise amplification ($> 190\sigma$ to $63{,}984\times$). Size the library strictly above $\lceil k(1 + B^{-2}) \rceil$ for the target holdout SD ceiling $B$, and prioritize reinforcing the smallest $w_i / p_i$ ratios instead of minimizing assay count alone.
+\end{enumerate}
+\subsection{Limitations and Open Problems}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt,topsep=3pt]
+\item \textbf{Fixed-feature assumption:} All theorems treat single-perturbation features $X$ as fixed and noiseless. When $X$ is estimated from noisy single-perturbation assays, stability of the projected information matrix must be checked empirically on independent replicate profiles via Proposition 2(3) ($\eta = \|\Delta H^{-1/2}\|_2 < 1$).
+\item \textbf{Model misspecification:} Biological epistasis can exceed any rank-$r$ symmetric bilinear form; my empirical falsifications in Section 6.4 show directly that algebraic identifiability guarantees clean estimation of the bilinear projection, not universal nonlinear predictability.
+\item \textbf{Open mathematical problems:} (i) Close the gap between the global three-erasure lower bound $m_3(r) \ge q + r + 8$ and matching upper bounds (and characterize $m_k(r)$ for general $k \ge 3$); and (ii) determine the minimum assay count required to guarantee both $k$-erasure robustness and a bounded directional inflation $\max_i (p_i / w_i) \le C$.
+\item \textbf{Zero-interaction baseline on low-SNR slices:} On the Replogle $400$-pair subgraph ($n = 120$, extended grid $\lambda \le 10^4$), the zero-interaction baseline achieves mean contrast-projected MSE $1.2725$, slightly outperforming both projected ridge ($1.288$, clean and under nuisance) and raw ridge ($1.310$ clean; $1.714$ under nuisance), with both cross-validated estimators hitting the $\lambda = 10^4$ ceiling. This reflects a low bilinear signal-to-noise ratio in that $400$-pair slice relative to the $q = 55$ interaction parameters: when true bilinear variance explains less than finite-sample estimation variance, optimal shrinkage drives $\widehat{W} \to 0$. By contrast, on Norman 2019 ($n = 62$, $\lambda \le 10^4$), projected ridge selects median $\lambda_\Pi^* = 3{,}000.0$ and improves modestly over the zero baseline ($3.013$ vs.\ $3.217$), showing that algebraic identifiability governs parameter recovery modulo nuisances and does not guarantee strong bilinear signal in every finite screen.
+\item \textbf{Empirical noisy-$X$ split-half check (Proposition~\ref{prop:nuisance-inflation}(3)):} To test whether real single-perturbation estimation noise satisfies $\eta = \|\Delta H^{-1/2}\|_2 < 1$, I analyzed the public scPerturb Norman et al. (2019) single-cell archive (\texttt{NormanWeissman2019\_\allowbreak{}filtered.h5ad}, Zenodo 13350497; 111,445 kept cells, 11,855 controls, 105 singles, $\log(1 + \mathrm{CP10k})$ from raw UMI counts, \texttt{gemgroup}-centered; full-sample $\kappa_2(\Pi Z) = 21,571.73$ on the $131$-pair graph vs.\ $56.95$ on $K_{73}$; note the slightly larger cell count than the $91{,}168$-cell pseudobulk archive used in Section 6) across $5$ independent stratified disjoint split-halves of both control and single-perturbation cells. On the sparse $131$-pair Norman graph ($v = 73$, $d = 60$, $q = 55$), even though relative Frobenius drift is modest ($\|\Delta S\|_F/\|S\|_F$ median $0.154$), fixed-basis half-versus-half perturbations yield median $\eta = 20.066$ (range $19.091\text{--}82.476$; 0/5 below $1$; whitened Gram eigenvalue median span $[0.00147,\, 400.97]$), full-versus-half yields median $\eta = 17.578$ (0/5 below $1$), and independent rank-$10$ SVD with Procrustes alignment yields median $\eta = 82.953$ (0/5 below $1$). On the complete graph $K_{73}$ ($2{,}628$ pairs) over the \emph{identical} $73$ genes and split-halves, relative Frobenius drift is larger (median $0.237$), yet fixed-basis half-versus-half median $\eta$ drops to $0.647$ (range $0.568\text{--}0.774$; 5/5 below $1$, where Proposition~\ref{prop:nuisance-inflation}(3) holds directly; whitened Gram span $[0.601,\, 1.461]$), and full-versus-half drops to $0.333$ (5/5 below $1$); re-estimating the rank-$10$ SVD basis independently per half raises median $\eta$ to $1.529$ (0/5 below $1$). These real-replicate results show directly that sparse near-minimal topologies amplify ordinary single-cell estimation noise beyond the $\eta < 1$ perturbation regime, whereas dense panels keep fixed-basis $\eta$ well below $1$.
+\end{itemize}
+
+% --- References ---
+\section*{References}
+\begin{small}
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{0pt}
+\hangindent=1.6em\hangafter=1 Alexeev, B., Cahill, J., \& Mixon, D. G. (2012). Full spark frames. \textit{Journal of Fourier Analysis and Applications}, 18, 1167--1194. (\href{https://arxiv.org/abs/1110.3548}{\nolinkurl{arXiv:1110.3548}})
+
+\hangindent=1.6em\hangafter=1 Brakensiek, J., Dhar, M., Gao, J., Gopi, S., \& Larson, M. (2024). Rigidity matroids and linear algebraic matroids with applications to matrix completion and tensor codes. (\href{https://arxiv.org/abs/2405.00778}{\nolinkurl{arXiv:2405.00778}})
+
+\hangindent=1.6em\hangafter=1 Connelly, R., Gortler, S. J., \& Theran, L. (2023). General Position Stresses. (\href{https://arxiv.org/abs/2305.12515}{\nolinkurl{arXiv:2305.12515}})
+
+\hangindent=1.6em\hangafter=1 Forst, E., Enjalbert, J., Allard, V., Ambroise, C., Krissaane, I., Mary-Huard, T., Robin, S., \& Goldringer, I. (2019). A generalized statistical framework to assess mixing ability from incomplete mixing designs using binary or higher order variety mixtures and application to wheat. \textit{Field Crops Research}, 242, 107581.
+
+\hangindent=1.6em\hangafter=1 Foucart, S., \& Liao, C. (2024). Radius of Information for Two Intersected Centered Hyperellipsoids and Implications in Optimal Recovery from Inaccurate Data. (\href{https://arxiv.org/abs/2401.11112}{\nolinkurl{arXiv:2401.11112}})
+
+\hangindent=1.6em\hangafter=1 Gortler, S. J., Gotsman, C., Liu, L., \& Thurston, D. P. (2010). On affine rigidity. (\href{https://arxiv.org/abs/1011.5553}{\nolinkurl{arXiv:1011.5553}})
+
+\hangindent=1.6em\hangafter=1 Hoff, P. D. (2003). Random effects models for network data. In \textit{Dynamic Social Network Modeling and Analysis}, National Academies Press.
+
+\hangindent=1.6em\hangafter=1 Horlbeck, M. A., Xu, A., Wang, M., Bennett, N. K., Park, C. Y., Bogdanoff, D., Adamson, B., Chow, E. D., Kampmann, M., Bassik, M. C., Gilbert, L. A., \& Weissman, J. S. (2018). Mapping the genetic landscape of human cells. \textit{Cell}, 174(4), 953--967.
+
+\hangindent=1.6em\hangafter=1 Jackson, B., \& Tanigawa, S. (2025). Symmetric Tensor Matroids, Dual Rigidity Matroids, and the Maximality Conjecture. (\href{https://arxiv.org/abs/2503.14780}{\nolinkurl{arXiv:2503.14780}})
+
+\hangindent=1.6em\hangafter=1 Norman, T. M., Horlbeck, M. A., Replogle, J. M., Ge, A. Y., Xu, A., Jost, M., Gilbert, L. A., \& Weissman, J. S. (2019). Exploring genetic interaction manifolds constructed from rich single-cell phenotypes. \textit{Science}, 365(6455), 786--793.
+
+\hangindent=1.6em\hangafter=1 Pázman, A., Hainy, M., \& Müller, W. G. (2021). A convex approach to optimum design of experiments with correlated observations. (\href{https://arxiv.org/abs/2103.02989}{\nolinkurl{arXiv:2103.02989}})
+
+\hangindent=1.6em\hangafter=1 Qin, J., Wessels, H.-H., Fernandez-Granda, C., \& Hao, Y. (2025). Active Learning for Efficient Discovery of Optimal Combinatorial Perturbations. \textit{Proceedings of the 42nd International Conference on Machine Learning (ICML 2025)}, PMLR 267.
+
+\hangindent=1.6em\hangafter=1 Replogle, J. M., Saunders, R. A., Pogson, A. N., Hussmann, J. A., Lenail, A., Guna, A., Mascibroda, L., Wagner, E. J., Adelman, K., Lithwick-Yanai, G., Iremadze, N., Oberstrass, F., Lipson, D., Bonnar, J. L., Jost, M., Norman, T. M., \& Weissman, J. S. (2022). Mapping information-rich genotype-phenotype landscapes with genome-scale Perturb-seq. \textit{Cell}, 185(14), 2559--2575.
+
+\hangindent=1.6em\hangafter=1 Rosa, S., \& Harman, R. (2015). Optimal approximate designs for estimating treatment contrasts resistant to nuisance effects. (\href{https://arxiv.org/abs/1504.06079}{\nolinkurl{arXiv:1504.06079}})
+
+\end{small}
+
+\end{document}
